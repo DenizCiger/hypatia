@@ -376,11 +376,12 @@ mod tests {
         let stick = dir.join("stick");
         fs::create_dir(&stick).unwrap();
         let file = stick.join("a.mcdx");
-        let mut a = open(&file);
+        // Not on the stick: Windows would not let go of it.
+        let mut a = App::with_recovery(Some(&file), dir.join("rec/recovery.mcdx")).0;
         typ(&mut a, 3.0, "1");
         a.save();
         assert!(!a.changed, "{}", a.status);
-        // Pulled out. The recovery copy was there, too, but not in real life.
+        // Pulled out.
         typ(&mut a, 6.0, "2");
         crate::files::rename(&stick, &dir.join("away")).unwrap();
         a.close();

@@ -410,6 +410,12 @@ impl std::fmt::Display for Places {
     }
 }
 
+/// The words on a button that opens a menu. A small ▼, as ▾ is in none of the fonts that come with Hypatia.
+pub(super) fn opens(label: &str, size: f32) -> iced::widget::text::Rich<'static, (), Msg> {
+    let words = iced::widget::span(format!("{label} ")).size(size);
+    iced::widget::rich_text([words, iced::widget::span("▼").size(size * 0.6)]).size(size)
+}
+
 pub(super) fn symbol_name(s: Symbol) -> &'static str {
     match s {
         Symbol::None => "kein Symbol",
@@ -564,7 +570,7 @@ impl<'a> Groups<'a> {
         self.tip(letter, w, 26.0, (w / 2.0 - 1.0, 56.0), Msg::Menu(Some(menu)), on);
         self.inside += w;
         let face = container(self.face(&icon, 24.0, on)).center_y(25);
-        let label = text(format!("{label} ▾")).size(11).line_height(1.0).align_x(Center);
+        let label = opens(label, 11.0).line_height(1.0).align_x(Center);
         let body = column![face, label].align_x(Center).width(Fill);
         let b = button(body).padding([1, 1]).width(w - 2.0).height(51).style(flat(open));
         (w, b.on_press_maybe(on.then_some(Msg::Menu((!open).then_some(menu)))).into())
@@ -584,7 +590,8 @@ impl<'a> Groups<'a> {
             self.menu_at = (self.x + self.inside, GROUPS + y + 24.0);
         }
         self.tip(letter, w, y + 11.0, (w - 11.0, y + 11.0), Msg::Menu(Some(menu)), true);
-        let body = row![text(now).size(12).width(Fill).wrapping(text::Wrapping::None), "▾"];
+        let body =
+            row![text(now).size(12).width(Fill).wrapping(text::Wrapping::None), text("▼").size(7)];
         let b = button(body.align_y(Center)).padding([0, 6]).width(w - 3.0).height(22);
         let b = b.on_press(Msg::Menu((!open).then_some(menu)));
         // White like the fields of the search.
@@ -876,7 +883,7 @@ impl App {
         let (before, more) = (shown.start > 0, shown.end < g.widths.len());
         let (at, tips) = (g.menu_at, g.tips);
         let arrow = |sign: &'static str, by: i32| {
-            button(container(text(sign).size(11)).center(Fill))
+            button(container(text(sign).size(8)).center(Fill))
                 .padding(0)
                 .width(ARROW - 3.0)
                 .height(66)
@@ -885,11 +892,11 @@ impl App {
         };
         let mut line = row![];
         if before {
-            line = line.push(container(arrow("◂", -1)).width(ARROW));
+            line = line.push(container(arrow("◀", -1)).width(ARROW));
         }
         line = line.push(container(g.row).width(Fill).clip(true));
         if more {
-            line = line.push(container(arrow("▸", 1)).width(ARROW).align_x(iced::Right));
+            line = line.push(container(arrow("▶", 1)).width(ARROW).align_x(iced::Right));
         }
         let line = iced::widget::mouse_area(container(line).padding([2, 0])).on_scroll(|d| {
             let (mouse::ScrollDelta::Lines { x, y } | mouse::ScrollDelta::Pixels { x, y }) = d;

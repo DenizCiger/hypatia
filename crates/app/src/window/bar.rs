@@ -84,7 +84,7 @@ impl App {
         let label = |s: &'static str, w: f32| container(text(s).size(12)).width(w);
         let (page, pages) = self.page_now();
         let open = self.menu == Some(Menu::Search);
-        let options = button(text("Optionen ▾").size(12)).padding([2, 5]).width(76);
+        let options = button(super::ribbon::opens("Optionen", 12.0)).padding([2, 5]).width(76);
         let line = self.message.as_deref().unwrap_or(&self.status);
         let slider = self.slider_width() > 0.0;
         let taken = if self.two_rows() { 330.0 } else { 750.0 } + self.slider_width();

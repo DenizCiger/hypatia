@@ -301,7 +301,8 @@ mod tests {
     #[test]
     fn without_fricas_the_message_says_what_to_do() {
         let e = with("/nowhere/fricas".into()).symbolic(&integral(), None).unwrap_err();
-        assert!(e.starts_with("FriCAS fehlt: ") && e.contains("Installieren"), "{e}");
+        let what = if cfg!(target_os = "macos") { "herunterladen" } else { "Installieren" };
+        assert!(e.starts_with("FriCAS fehlt: ") && e.contains(what), "{e}");
         assert!(is_failure(&e));
         for (system, command) in [
             ("NAME=\"Arch Linux\"\nID=arch\n", "sudo pacman -S fricas"),
@@ -335,12 +336,14 @@ mod tests {
 
     #[test]
     fn after_a_crash_the_formula_is_worked_out_with_a_new_fricas() {
-        let real = found("fricas").expect("needs FriCAS");
+        let real = match bundled() {
+            Some(folder) => format!("env FRICAS='{0}' '{0}/bin/FRICASsys'", folder.display()),
+            None => found("fricas").expect("needs FriCAS").display().to_string(),
+        };
         // The first one ends in the middle, the second is a real one.
         let file = stand_in("once", "echo gone >\"$d/gone\"; exit 1");
         let text = std::fs::read_to_string(&file).unwrap();
-        let first =
-            format!("d=$(dirname \"$0\")\n[ -e \"$d/gone\" ] && exec {} \"$@\"\n", real.display());
+        let first = format!("d=$(dirname \"$0\")\n[ -e \"$d/gone\" ] && exec {real} \"$@\"\n");
         std::fs::write(&file, text.replacen("d=$(dirname \"$0\")\n", &first, 1)).unwrap();
         let got = with(file.clone()).symbolic(&integral(), None);
         assert!(file.with_file_name("gone").exists());

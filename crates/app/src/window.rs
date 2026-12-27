@@ -593,6 +593,8 @@ pub fn run(file: Option<PathBuf>) -> iced::Result {
         .theme(|_: &App| colours())
         // Buttons and bars are as wide as their words in this font: with the system's they may be cut off.
         .font(hypatia_layout::face(hypatia_layout::FaceId::Text).bytes())
+        // Signs like → and ▼ on buttons, which not every system has.
+        .font(hypatia_layout::face(hypatia_layout::FaceId::Math).bytes())
         .default_font(iced::Font::with_name("Noto Sans"))
         .subscription(|a: &App| {
             let every = |ms: u64| iced::time::every(std::time::Duration::from_millis(ms));
@@ -2971,6 +2973,16 @@ impl App {
                     && matches!(modified_key, Key::Character(_));
                 let shifted = modified_key.clone();
                 let key = if digit { modified_key } else { key };
+                // What types a sign is no key with a name, whatever the system calls it.
+                let key = match (&key, &text) {
+                    (Key::Named(n), Some(t))
+                        if *n != Named::Space
+                            && t.chars().next().is_some_and(|c| !c.is_control() && c != ' ') =>
+                    {
+                        Key::Character(t.clone())
+                    }
+                    _ => key,
+                };
                 if physical_key == Physical::Code(keyboard::key::Code::AltRight) {
                     self.altgr = true;
                     return;
@@ -2992,10 +3004,19 @@ impl App {
                 {
                     return;
                 }
-                let Physical::Code(code) = physical_key else { return };
-                let Some(ev) = evdev(code) else { return };
+                let code = match physical_key {
+                    Physical::Code(code) => Some(code),
+                    Physical::Unidentified(_) => None,
+                };
+                // Keys on the screen and programs that type have no place, only a sign.
+                let typed = || {
+                    let sign = text.as_ref().and_then(|t| t.chars().next());
+                    (!cfg!(target_os = "linux") && sign.is_some_and(|c| !c.is_control()))
+                        .then_some(0)
+                };
+                let Some(ev) = code.and_then(evdev).or_else(typed) else { return };
                 // Without Num Lock the number pad has arrows, which were not used above.
-                if matches!(key, Key::Named(_)) && code != keyboard::key::Code::Space {
+                if matches!(key, Key::Named(_)) && code != Some(keyboard::key::Code::Space) {
                     return;
                 }
                 let mods = Mods {
