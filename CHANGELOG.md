@@ -12,6 +12,7 @@ Die erste öffentliche Version.
 - `=` mit Zahlen, komplexen Zahlen, Vektoren und Matrizen, Bereichen, Ableitungen, Integralen, Summen, Produkten, Grenzwerten, Statistik und Verteilungen
 - `→` mit 18 Schlüsselwörtern, berechnet von FriCAS
 - x-y-Diagramme
+- Für Windows, Mac und Linux; für Windows und Mac fertig zum Herunterladen, FriCAS ist dabei
 - Liest und schreibt `.mcdx`; was es in einer Datei nicht kennt, bleibt erhalten
 - Tasten wie auf deiner Tastatur, egal welche Belegung eingestellt ist
 - PDF dorthin, wo du es haben willst, Drucken, Zwischenablage, Suchen und Ersetzen, Ergebnisformate

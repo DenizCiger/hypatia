@@ -9,7 +9,7 @@ the program to others gives that file with it; the package installs it to `/usr/
 ## In the program
 | What | Licence | What it asks for |
 |---|---|---|
-| 295 libraries (Rust crates) | A free choice for most, then Apache-2.0 is taken; else MIT, BSD, Zlib, ISC, CC0, Unicode | Their notices |
+| 364 libraries (Rust crates; under Linux 295 of them) | A free choice for most, then Apache-2.0 is taken; else MIT, BSD, Zlib, ISC, CC0, Unicode, Boost | Their notices |
 | `vendor/smithay-clipboard`, changed | MIT | Its notice, `LICENSE` beside it |
 | Rust's standard library | Apache-2.0 or MIT | The licence |
 | DejaVu Math TeX Gyre: formulas | Bitstream Vera's, Arev's, AMS's; the rest is public domain | The notices; not sold alone; a changed font needs another name |
@@ -19,7 +19,7 @@ the program to others gives that file with it; the package installs it to `/usr/
 | Descriptions of Wayland protocols, inside `wayland-*` | MIT and the like; those of KDE **LGPL-2.1-or-later**, although the crates say MIT | See below |
 | Letter widths in `layout/src/tahoma.rs` | Read from Wine's Tahoma, **LGPL-2.1-or-later** | See below |
 
-Only used for building: 45 more crates, all under the same licences. Only in tests: `wayland-server` (MIT) and what mpmath (BSD) calculated.
+Only used for building: 57 more crates, all under the same licences. Only in tests: `wayland-server` (MIT) and what mpmath (BSD) calculated.
 
 The icon of the program, the pictures on the buttons, `crates/app/tests/pictures` and all worksheets are our own.
 
@@ -32,7 +32,7 @@ The icon of the program, the pictures on the buttons, `crates/app/tests/pictures
   LGPL is kept all the same: the origin is named, the licence is there, and the file can be changed. Without the file only the lines of texts would break elsewhere.
 
 ## Beside the program
-Not in it, not delivered with it; installed by the user or the package.
+Not in it. Under Linux the user or the package installs these; the downloads for Windows and Mac bring FriCAS with them, see below.
 
 | What | Licence | How it is used |
 |---|---|---|
@@ -41,6 +41,11 @@ Not in it, not delivered with it; installed by the user or the package.
 | glibc, libgcc | LGPL-2.1-or-later; GPL-3.0 with the exception for programs built with it | Linked when the program starts |
 | Libraries of Wayland, X11, EGL, Vulkan and D-Bus | MIT, Apache-2.0; D-Bus AFL-2.1 or GPL-2.0-or-later | Loaded if they are there |
 | `zenity`, the desktop's portal, `lp` or `lpr`, `setpriv` | LGPL, Apache-2.0, GPL | Programs of their own |
+
+### In the downloads for Windows and Mac
+FriCAS 1.4.0 as its makers built it, in a folder of its own beside Hypatia: BSD-3-Clause, its notice is `fricas/lib/copyright`. In it are SBCL (public domain, parts under licences like BSD) and
+**GMP** as a library of its own (LGPL-3.0-or-later or GPL-2.0-or-later): unchanged, replaceable, and its sources are at <https://gmplib.org>. `packaging/BUNDLED.txt` goes with the downloads and says this,
+also what was changed in the copy. All of it fits GPL-3.0.
 
 ## The mathematics
 `crates/stats` and `crates/eval` are our own code for methods from the literature, named where they are used: Loader's way to binomial and Poisson

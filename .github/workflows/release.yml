@@ -1,0 +1,29 @@
+# A tag "v0.1.0" builds the packages and puts them into a release, as a draft: a person looks at it and publishes it.
+name: release
+on:
+  push:
+    tags: ["v*"]
+jobs:
+  packages:
+    uses: ./.github/workflows/packages.yml
+
+  release:
+    needs: packages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag is the version
+        run: test "$GITHUB_REF_NAME" = "v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+      - uses: actions/download-artifact@v4
+        with:
+          path: all
+      - run: |
+          mkdir files && find all -name 'Hypatia-*' -type f -exec mv {} files/ \;
+          (cd files && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          test "$(ls files | wc -l)" = 5
+          gh release create "$GITHUB_REF_NAME" files/* --draft --prerelease --verify-tag \
+            --title "Hypatia ${GITHUB_REF_NAME#v} (Beta)" --notes-file packaging/release.md
+        env:
+          GH_TOKEN: ${{ github.token }}

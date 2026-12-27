@@ -1,6 +1,6 @@
 # Hypatia: plan
 
-A native Linux math worksheet that handles like Mathcad Prime 11 (German). Exams are often written in Mathcad itself, so who
+A native math worksheet for Linux, Windows and macOS that handles like Mathcad Prime 11 (German). Exams are often written in Mathcad itself, so who
 practises here must find the same keys, the same cursor and the same results there; looks only have to be similar.
 
 ## How the work goes
@@ -41,7 +41,7 @@ Everything except `app` is free of GUI code, so it is tested without a window.
 | `stats` | Distributions and statistics |
 | `cas` | Symbolic trait, FriCAS backend with timeout and restart |
 | `mcdx` | Read/write, lossless for what we do not understand |
-| `clipboard` | The system's clipboard and dropped files, under Wayland and X11 |
+| `clipboard` | The system's clipboard, one file for each system; dropped files under Wayland and X11 |
 | `app` | iced window, ribbon, printing |
 
 `vendor/smithay-clipboard` is the published 0.7.3 (MIT) with our changes (marked "Hypatia"): iced's own clipboard knows only text, and winit gets no dropped files under Wayland.
@@ -78,8 +78,13 @@ Parts marked (maintainer) are done by the maintainer only. Nobody else creates, 
       tried in a clean container of Arch and Ubuntu; a clear message when FriCAS is missing; package and CI build from a fresh clone.
 - [x] (d) (2026-12-26) Contributors: CONTRIBUTING with the clean-room rule, how to test without Mathcad, templates for issues and pull requests, SECURITY, a changelog and a version number.
 - [x] (e) (2026-12-27) Licence: GPL-3.0. Published are the program, its tests, the examples and these documents; the maintainer's recordings of Mathcad and the scripts that make them stay private (folder `lab/`, ignored by git).
-- [ ] (f) (maintainer) Publish: scan the tree for secrets; a new repository from a clean tree with **one commit**; first private, look through it as a stranger would, then public.
+- [x] (f) (2026-12-27) Publish: scan the tree for secrets; a new repository from a clean tree with **one commit**; first private, look through it as a stranger would, then public.
       In its settings switch on "Private vulnerability reporting" (Security), as SECURITY.md tells people to use it, and look whether both forms for issues show.
+- [ ] 13. Windows and Mac, for classmates: ready to download from the releases, with FriCAS in them, nothing else to install.
+  - [ ] (a) Windows: `.zip` and an installer. Tests, and the unpacked program in a folder with an umlaut, run on GitHub's machines.
+  - [ ] (b) Mac: a `.dmg` for each kind of processor.
+  - [ ] (c) (somebody with such a computer) Try by hand what no test does: the warning at the first start, the keys of a real keyboard, copy and paste with other programs, dropping files, the installer.
+  - Open: a double click on an `.mcdx` on a Mac (the window library does not tell which file); Cmd+Q ends the program there without asking (the backup is there at the next start); a signature, which costs money.
 
 **Gate:** someone who knows nothing of the project can install it from the README and solve a first task.
 
@@ -117,3 +122,6 @@ Parts marked (maintainer) are done by the maintainer only. Nobody else creates, 
   `Strg+P` asks where the PDF goes. Without `lp` and `lpr` the message says that there is no printer. Licence: GPL-3.0-only.
 - 2026-12-27: step 12 (e). Everything that stays private is in one folder, `lab/`: the scripts, the notes and the recorded answers. Without it their tests are skipped and all others run. Next open: (f).
 - 2026-12-27: everything users read is in German now, like the program: README, DIFFERENCES, KEYMAP, changelog, SECURITY, examples, the forms for issues, the words of `hypatia --help` and `packaging/install`.
+- 2026-12-28: step 12 (f) done, the repository is public. Step 13: what depended on Linux has a counterpart now. Without the desktop's keymap a key means what the window says it types (`Keyboard::typed`); the
+  Austrian table is in the code, checked against xkbcommon. FriCAS 1.4.0 is taken as its makers built it, with checksums; two things had to be changed in the copy: its manifest says UTF-8 under Windows (else it does not
+  start in a folder with an umlaut, `packaging/windows/utf8`), and on a Mac it finds GMP beside it instead of in Homebrew.

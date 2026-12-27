@@ -1,0 +1,66 @@
+# Builds what people download, for ci.yml and release.yml.
+name: packages
+on: workflow_call
+jobs:
+  # What people download for Windows.
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      # Nothing of Microsoft's has to be installed first.
+      RUSTFLAGS: -C target-feature=+crt-static
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --release --locked -p hypatia
+      - run: choco install innosetup --no-progress -y
+      - run: packaging/windows/bundle
+      # As a user has it: unpacked, in a folder with a space and an umlaut.
+      - run: |
+          mkdir -p "$RUNNER_TEMP/Jürgen M" && cd "$RUNNER_TEMP/Jürgen M"
+          7z x -bso0 "$GITHUB_WORKSPACE"/dist/Hypatia-*-Windows.zip
+          for sheet in kanal kaffee; do
+            Hypatia/Hypatia.exe --png "$sheet.png" "Hypatia/Beispiele/$sheet.mcdx" 2>errors
+            if [ -s errors ]; then cat errors; exit 1; fi
+            Hypatia/Hypatia.exe --pdf "$sheet.pdf" "Hypatia/Beispiele/$sheet.mcdx"
+          done
+          ls -l
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hypatia-windows
+          path: |
+            dist/*.zip
+            dist/*.exe
+            ${{ runner.temp }}/Jürgen M/*.png
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --release --locked -p hypatia
+      - run: packaging/macos/bundle
+      # As a user has it: out of the .dmg, and without the libraries of Homebrew.
+      - run: |
+          hdiutil attach -quiet -nobrowse -mountpoint "$RUNNER_TEMP/m" dist/*.dmg
+          mkdir -p "$RUNNER_TEMP/Jürgen M" && cd "$RUNNER_TEMP/Jürgen M"
+          cp -R "$RUNNER_TEMP/m/Hypatia.app" .
+          sudo mv "$(brew --prefix)/opt/gmp" "$RUNNER_TEMP/gmp" || true
+          for sheet in kanal kaffee; do
+            ./Hypatia.app/Contents/MacOS/Hypatia --png "$sheet.png" "$RUNNER_TEMP/m/Beispiele/$sheet.mcdx" 2>errors
+            if [ -s errors ]; then cat errors; exit 1; fi
+            ./Hypatia.app/Contents/MacOS/Hypatia --pdf "$sheet.pdf" "$RUNNER_TEMP/m/Beispiele/$sheet.mcdx"
+          done
+          ls -l
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hypatia-${{ matrix.os }}
+          path: |
+            dist/*.dmg
+            ${{ runner.temp }}/Jürgen M/*.png

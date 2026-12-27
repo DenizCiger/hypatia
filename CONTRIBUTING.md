@@ -33,6 +33,10 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all --check
 ```
 The last three are what CI checks. Without FriCAS some tests fail and others are skipped, so have it installed.
+
+On Windows (in Git Bash) and macOS there is no package of FriCAS to install. `packaging/windows/bundle fricas DIR` or `packaging/macos/bundle fricas DIR` fetches the one Hypatia is
+delivered with; then `export HYPATIA_FRICAS=DIR`, an absolute path. The same scripts without words make the downloads after `cargo build --release --locked -p hypatia`.
+
 If a Rust newer than ours makes clippy complain about code you did not touch, say so and leave it, or put it right in a commit of its own. The oldest Rust that works is `rust-version` in `Cargo.toml`; CI tries it, too.
 
 To read first: [PLAN.md](docs/PLAN.md) shows which crate does what, and what is decided; [DIFFERENCES.md](docs/DIFFERENCES.md) is what is meant to be different from Mathcad; [KEYMAP.md](docs/KEYMAP.md) has the keys.
@@ -76,4 +80,5 @@ A hole in security is not for an issue or pull request: [SECURITY.md](SECURITY.m
 For the maintainer.
 1. The new number in `Cargo.toml` (`[workspace.package]`) and `packaging/PKGBUILD`, and `cargo check`, which writes it into `Cargo.lock`. In `CHANGELOG.md` "Noch nicht veröffentlicht" becomes the number with the day. A test fails if the three are not the same.
 2. `cargo test --workspace`, clippy, `tools/licences/collect --check`, and the full comparison with Mathcad (`lab/`, not published); CI green.
-3. Commit, tag `v` with the number, push both.
+3. Commit, tag `v` with the number, push both. `release.yml` builds the downloads for Windows and Mac and makes a draft of the release from them and `packaging/release.md`.
+   Try the files, then publish the draft on GitHub.

@@ -103,6 +103,12 @@ fn number(name: &str, usual: u64) -> u64 {
 }
 
 fn folder(name: &str) -> PathBuf {
+    // Windows allows less in a name.
+    let sign = |c: char| match c {
+        c if c.is_alphanumeric() => c.to_string(),
+        c => format!("-{:x}", u32::from(c)),
+    };
+    let name: String = name.chars().map(sign).collect();
     let d = std::env::temp_dir().join(format!("hypatia-strange-{}-{name}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     std::fs::create_dir_all(&d).unwrap();

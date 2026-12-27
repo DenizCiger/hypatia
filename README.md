@@ -1,13 +1,13 @@
 # Hypatia
 
-Ein Rechenblatt für Linux, das sich wie Mathcad Prime 11 bedienen lässt: Du schreibst Formeln dorthin aufs Papier, wo du sie haben willst, `=` rechnet aus,
+Ein Rechenblatt für Windows, Mac und Linux, das sich wie Mathcad Prime 11 bedienen lässt: Du schreibst Formeln dorthin aufs Papier, wo du sie haben willst, `=` rechnet aus,
 `→` rechnet mit Buchstaben. Hypatia liest und schreibt die `.mcdx`-Dateien von Mathcad.
 
-Gedacht ist es zum Üben daheim unter Linux, wenn die Prüfung in Mathcad geschrieben wird: dieselben Tasten, der Cursor an denselben Stellen, dieselben Ergebnisse.
+Gedacht ist es zum Üben daheim, auf jedem Computer, wenn die Prüfung in Mathcad geschrieben wird: dieselben Tasten, der Cursor an denselben Stellen, dieselben Ergebnisse.
 
 ![Eine Funktion, ihre Nullstellen, ihr Tiefpunkt, eine Fläche und ein Diagramm in Hypatia](docs/pictures/first-task.png)
 
-*In English: Hypatia is a math worksheet for Linux that handles like Mathcad Prime 11 and reads and writes its files. The program and its documents are in German; those for developers are in English, see [CONTRIBUTING.md](CONTRIBUTING.md).*
+*In English: Hypatia is a math worksheet for Windows, macOS and Linux that handles like Mathcad Prime 11 and reads and writes its files. The program and its documents are in German; those for developers are in English, see [CONTRIBUTING.md](CONTRIBUTING.md).*
 
 > Hypatia ist ein eigenes, freies Projekt. Es wird nicht von PTC gemacht, unterstützt oder geprüft und hat mit der Firma nichts zu tun. Mathcad und Mathcad Prime sind Marken von PTC Inc.
 > oder ihren Tochterfirmen; sie werden hier nur genannt, um zu sagen, womit Hypatia vergleichbar ist und welche Dateien es liest.
@@ -28,10 +28,27 @@ Deine Arbeit wird alle zwei Sekunden gesichert und ist nach einem Absturz wieder
 ![Statistik, eine Matrix und ein Gleichungssystem in Hypatia](docs/pictures/second-sheet.png)
 
 ## Installieren
-Fertige Pakete gibt es noch nicht: Hypatia wird auf deinem Computer gebaut. Das dauert ungefähr 5 Minuten und braucht 3 GB Platz.
+### Windows und Mac
+Bei den **[Releases](https://github.com/DenizCiger/hypatia/releases)** die Datei für deinen Computer herunterladen. Alles ist dabei, sonst musst du nichts installieren.
+
+| Computer | Datei |
+|---|---|
+| Windows 10 oder 11 | `…-Windows-Setup.exe` installiert Hypatia (ohne Administrator). `…-Windows.zip` geht auch: **ganz** entpacken, dann `Hypatia.exe` starten |
+| Mac mit Apple-Chip (M1 oder neuer), macOS 14 oder neuer | `…-Mac-Apple.dmg`: öffnen und Hypatia in „Programme“ ziehen |
+| Mac mit Intel-Prozessor, macOS 15 oder neuer | `…-Mac-Intel.dmg`, genauso |
+
+Beim ersten Start kommt eine Warnung, weil Hypatia nicht signiert ist; das kostet Geld.
+- **Windows**: „Weitere Informationen“, dann „Trotzdem ausführen“.
+- **Mac**: die Meldung schließen, dann Systemeinstellungen → Datenschutz & Sicherheit → ganz unten „Dennoch öffnen“.
+  Hilft das nicht, im Terminal: `xattr -dr com.apple.quarantine /Applications/Hypatia.app`
+
+Auf dem Mac ist `cmd` das, was hier `Strg` heißt, und die Wahltaste ist `AltGr`. Arbeitsblätter öffnest du mit `cmd+O` oder ziehst sie ins Fenster; ein Doppelklick geht dort noch nicht.
+
+### Linux
+Hypatia wird auf deinem Computer gebaut. Das dauert ungefähr 5 Minuten und braucht 3 GB Platz.
 Außer Hypatia brauchst du **FriCAS**, ein freies Programm, das die Ergebnisse von `→` berechnet. Die Befehle hier installieren es gleich mit.
 
-### Arch Linux und Verwandte
+#### Arch Linux und Verwandte
 ```sh
 sudo pacman -S --needed git base-devel
 git clone https://github.com/DenizCiger/hypatia.git
@@ -40,7 +57,7 @@ makepkg -si
 ```
 Wenn `makepkg` fragt, welches Paket `cargo` bereitstellen soll, nimm `rust`. Entfernen: `sudo pacman -R hypatia`.
 
-### Ubuntu 24.04 und 26.04
+#### Ubuntu 24.04 und 26.04
 ```sh
 sudo apt update
 sudo apt install git build-essential pkg-config libxkbcommon-dev libxkbcommon-x11-0 rustup fricas zenity
@@ -53,7 +70,7 @@ packaging/install
 Das installiert nur für dich, nach `~/.local`; für alle am Computer: `sudo packaging/install /usr/local`. Entfernen: `packaging/install -r` (oder `sudo packaging/install -r /usr/local`).
 Im Menü ist Hypatia sofort; für den Befehl `hypatia` im Terminal musst du dich vielleicht einmal ab- und wieder anmelden.
 
-### Andere Distributionen
+#### Andere Distributionen
 Nicht ausprobiert. Du brauchst Rust 1.95 oder neuer ([rustup.rs](https://rustup.rs)), einen C-Compiler, `pkg-config`, die Entwicklungsdateien von `libxkbcommon`, FriCAS und
 für den Dateidialog `zenity` oder ein Desktop-Portal; danach die letzten vier Zeilen von oben.
 
@@ -81,10 +98,10 @@ auf einer US-Tastatur Strg+Umschalt+3, und `Strg+Umschalt+D` ist überall dassel
 Taste: `≡`, den Ableitungsstrich, das Produkt und die Norm. Nimm dafür das Menüband.
 
 ## Wenn etwas nicht geht
-- **„FriCAS fehlt“ und `?` hinter `→`**: Installiere das Paket `fricas`, wie es in der Meldung steht, und drück `F5`. Alles andere geht auch ohne.
+- **„FriCAS fehlt“ und `?` hinter `→`**: Unter Windows das ZIP ganz entpacken, unter Linux das Paket `fricas` installieren, wie es in der Meldung steht, und `F5` drücken. Alles andere geht auch ohne.
 - **`cargo` verlangt ein neueres Rust**: `rustup update stable`.
 - **Das Fenster bleibt schwarz oder geht nicht auf**: Starte einmal mit `ICED_BACKEND=tiny-skia hypatia`, das geht ohne die Grafikkarte. Wenn das hilft, melde es bitte mit dem Namen der Karte.
-- **Kein Dateidialog**: Installiere `zenity`.
+- **Kein Dateidialog unter Linux**: Installiere `zenity`.
 
 Etwas anderes gefunden? Wenn es nicht in [DIFFERENCES.md](docs/DIFFERENCES.md) steht, ist es ein Fehler, und eine [Meldung](https://github.com/DenizCiger/hypatia/issues/new/choose) ist willkommen:
 was du getippt hast, was du gesehen hast, was Mathcad zeigt und was `hypatia --version` ausgibt (im Fenster steht die Version, wenn die Maus auf der Meldung ganz unten bleibt).

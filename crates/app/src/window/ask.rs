@@ -382,7 +382,7 @@ mod tests {
         assert!(!a.changed, "{}", a.status);
         // Pulled out. The recovery copy was there, too, but not in real life.
         typ(&mut a, 6.0, "2");
-        fs::rename(&stick, dir.join("away")).unwrap();
+        crate::files::rename(&stick, &dir.join("away")).unwrap();
         a.close();
         a.answered(Answer::Save);
         let failed = |a: &App| matches!(&a.asked, Some(Question::Failed(p, why, false)) if *p == file && why.contains("Ordner"));

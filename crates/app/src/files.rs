@@ -34,7 +34,7 @@ fn write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
         f.write_all(bytes)?;
         f.sync_all()?;
         drop(f);
-        std::fs::rename(&tmp, path)
+        rename(&tmp, path)
     };
     new().inspect_err(|_| {
         // Half a file would only take the room that is missing.
@@ -43,6 +43,20 @@ fn write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     // The new name is on the disk, too. Not everywhere possible.
     let _ = std::fs::File::open(dir).and_then(|d| d.sync_all());
     Ok(())
+}
+
+/// Under Windows a virus scanner or OneDrive has a new file open for a moment, and nobody else may move it then.
+pub fn rename(from: &Path, to: &Path) -> std::io::Result<()> {
+    let mut tries = if cfg!(windows) { 20 } else { 0 };
+    loop {
+        match std::fs::rename(from, to) {
+            Err(e) if tries > 0 && e.kind() == std::io::ErrorKind::PermissionDenied => {
+                tries -= 1;
+                std::thread::sleep(std::time::Duration::from_millis(50));
+            }
+            done => return done,
+        }
+    }
 }
 
 /// What went wrong with a file.
@@ -579,7 +593,8 @@ mod tests {
         assert_eq!(backup_again(&file).unwrap(), dir.join("a.mcdx.2.bak"));
         assert_eq!(names(&dir), ["a.mcdx", "a.mcdx.2.bak", "a.mcdx.bak"]);
         let r = recovery_path(Some(&file));
-        assert!(r.to_string_lossy().contains("/hypatia/recovery/a-"));
+        let place = r.to_string_lossy().replace('\\', "/").to_lowercase();
+        assert!(place.contains("/hypatia/recovery/a-"), "{place}");
         assert_ne!(r, recovery_path(Some(&dir.join("b.mcdx"))));
         // Only files are read, and only as much as fits.
         assert_eq!(read_at_most(&file, 3).unwrap(), b"two");
