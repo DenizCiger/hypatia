@@ -9,11 +9,15 @@ license.workspace = true
 [lints]
 workspace = true
 
-[dependencies]
+[target.'cfg(target_os = "linux")'.dependencies]
 # The one in vendor/, see [patch.crates-io] in the workspace.
 smithay-clipboard = "0.7.3"
 x11rb = { version = "0.13", features = ["xkb"] }
 
-[dev-dependencies]
+[target.'cfg(windows)'.dependencies]
+# The one iced uses, too.
+clipboard-win = { version = "5.4", features = ["std"] }
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
 # The compositor of tests/wayland.rs.
 wayland-server = "0.31"

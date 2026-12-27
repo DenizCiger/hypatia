@@ -1,6 +1,8 @@
 //! The Wayland side against a stand-in compositor in this process, which speaks the real protocol over a
 //! socket pair. Nothing of the desktop is used.
 
+#![cfg(target_os = "linux")]
+
 use hypatia_clipboard::{Clipboard, Dropped, on_drop, text};
 use smithay_clipboard::client as cl;
 use std::io::{Read, Write};

@@ -39,7 +39,7 @@ fn value_of(e: &Expr) -> Option<Vec<f64>> {
 
 #[test]
 fn recalculates_the_examples_with_fricas() {
-    if std::process::Command::new("fricas").arg("--version").output().is_err() {
+    if hypatia_cas::missing().is_some() {
         eprintln!("FriCAS not installed: skipped");
         return;
     }

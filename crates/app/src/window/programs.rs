@@ -7,9 +7,10 @@
 use super::{App, Clip, Focus, Msg, short};
 use crate::files;
 use hypatia_clipboard as system;
-use hypatia_keymap::Keyboard;
+use hypatia_keymap::{Mods, Press, Typed};
 use hypatia_model::{Content, Expr, FORMULA, Region, Text, Zone, notation};
 use hypatia_render as render;
+use iced::keyboard::Key;
 use iced::{Point, Task};
 use std::path::{Path, PathBuf};
 
@@ -34,6 +35,7 @@ pub(super) enum Foreign {
 }
 
 /// Where the layout of the keyboard comes from.
+#[cfg(target_os = "linux")]
 #[derive(PartialEq)]
 pub(super) enum Layout {
     Version(u64),
@@ -93,9 +95,51 @@ fn open_window(path: Option<&Path>) -> std::io::Result<()> {
     Ok(())
 }
 
+/// Files dropped under Wayland, where the window itself does not hear of it.
+#[cfg(target_os = "linux")]
+pub(super) fn drops() -> Task<Msg> {
+    let (tx, drops) = iced::futures::channel::mpsc::unbounded();
+    system::on_drop(move |d| {
+        let _ = tx.unbounded_send(d);
+    });
+    Task::run(drops, |d| Msg::Dropped(system::files(&d.uris), Point::new(d.x as f32, d.y as f32)))
+}
+
+#[cfg(not(target_os = "linux"))]
+pub(super) fn drops() -> Task<Msg> {
+    Task::none()
+}
+
+fn sign(k: &Key) -> Option<char> {
+    match k {
+        Key::Character(c) => c.chars().next(),
+        _ => None,
+    }
+}
+
 impl App {
+    /// What a key means: `evdev` is its place, and (without Shift, with it, text) what the window says about it.
+    pub(super) fn meaning(
+        &mut self,
+        evdev: u32,
+        mods: Mods,
+        (key, shifted, text): (&Key, &Key, Option<&str>),
+    ) -> Press {
+        // Tests press places on the Austrian keyboard.
+        if cfg!(target_os = "linux") || self.system.is_none() {
+            self.look_at_keyboard();
+            return self.keyboard.press(evdev, mods);
+        }
+        self.keyboard.typed(evdev, Typed { base: sign(key), shifted: sign(shifted), text }, mods)
+    }
+
+    #[cfg(not(target_os = "linux"))]
+    fn look_at_keyboard(&mut self) {}
+
     /// Before each key: the user may have switched to another layout or keyboard.
-    pub(super) fn look_at_keyboard(&mut self) {
+    #[cfg(target_os = "linux")]
+    fn look_at_keyboard(&mut self) {
+        use hypatia_keymap::Keyboard;
         let Some((is, group)) = self.system.as_mut().and_then(system::Clipboard::keyboard) else {
             return;
         };
@@ -112,13 +156,11 @@ impl App {
             };
             // Also if it cannot be read, else every key would try again.
             self.layout = Some(from);
-            if new.is_some() {
+            if let Some(new) = new {
                 self.keyboard = new;
             }
         }
-        if let Some(k) = &mut self.keyboard {
-            k.switch(group);
-        }
+        self.keyboard.switch(group);
     }
 
     /// Strg+N, a window of its own.
@@ -203,8 +245,8 @@ impl App {
         }
         let system = self.system.as_mut()?;
         // A picture copied in a file manager, which also offers its name as a text.
-        if let Some(list) = system.read_first(&[system::FILES], &kinds, MOST_TEXT)
-            && let [path] = system::files(&String::from_utf8_lossy(&list)).as_slice()
+        if kinds.iter().any(|k| k == system::FILES)
+            && let [path] = system.files(&kinds, MOST_TEXT).as_slice()
             && is_picture(path)
             && let Ok(bytes) = files::read_at_most(path, hypatia_mcdx::MAX_ENTRY_BYTES)
         {

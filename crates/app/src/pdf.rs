@@ -126,9 +126,31 @@ fn assemble(jpegs: &[(Vec<u8>, u32, u32)], width: f32, height: f32) -> Vec<u8> {
     pdf
 }
 
+/// Opens the PDF in the program that shows such files, which has a window for printing. Returns what to tell
+/// the user.
+#[cfg(not(target_os = "linux"))]
+pub fn print(pdf: &[u8], title: &str) -> Result<String, String> {
+    // Tests open no windows.
+    if cfg!(test) {
+        return Err("nicht im Test".into());
+    }
+    let name = title.strip_suffix(".mcdx").unwrap_or(title);
+    let name = name.replace(|c: char| c.is_control() || "<>:\"/\\|?*".contains(c), "_");
+    let dir = std::env::temp_dir().join("Hypatia");
+    std::fs::create_dir_all(&dir).map_err(|e| crate::files::in_words(&e))?;
+    // One that is still open there cannot be written again.
+    let place =
+        |i: u32| dir.join(if i == 0 { format!("{name}.pdf") } else { format!("{name}-{i}.pdf") });
+    let file = (0..100).map(place).find(|p| std::fs::write(p, pdf).is_ok());
+    let file = file.ok_or("Die Datei dafür lässt sich nicht schreiben.")?;
+    open::that_detached(&file).map_err(|e| format!("kein Programm für PDF-Dateien\n{e}"))?;
+    Ok("Zum Drucken als PDF geöffnet.\nGedruckt wird in dem Programm, das jetzt aufgeht.".into())
+}
+
 /// Send a PDF to the default printer with `lp` (CUPS), else `lpr`; `title` is shown in the list of what is being
-/// printed. Returns the command used. This waits until the printer's program has taken it.
-pub fn print(pdf: &[u8], title: &str) -> Result<&'static str, String> {
+/// printed. Returns what to tell the user. This waits until the printer's program has taken it.
+#[cfg(target_os = "linux")]
+pub fn print(pdf: &[u8], title: &str) -> Result<String, String> {
     use std::io::Write;
     use std::process::{Command, Stdio};
     // Tests waste no paper.
@@ -152,13 +174,14 @@ pub fn print(pdf: &[u8], title: &str) -> Result<&'static str, String> {
         }
         let out = child.wait_with_output().map_err(|e| e.to_string())?;
         if out.status.success() {
-            return Ok(cmd);
+            return Ok(format!("Zum Drucker geschickt ({cmd})"));
         }
         last = refusal(cmd, &String::from_utf8_lossy(&out.stderr));
     }
     Err(last)
 }
 
+#[cfg(target_os = "linux")]
 /// Why nothing was printed: a few words, on the next line what the printer's program said.
 fn refusal(cmd: &str, said: &str) -> String {
     let said = said.trim();
@@ -177,6 +200,7 @@ mod tests {
     use super::*;
 
     #[test]
+    #[cfg(target_os = "linux")]
     fn a_missing_printer_is_said_in_short() {
         let said = "lp: Error - No default destination available.\n";
         let want = "kein Standarddrucker\nlp: Error - No default destination available.";

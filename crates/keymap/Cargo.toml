@@ -12,4 +12,6 @@ workspace = true
 [dependencies]
 hypatia-edit.workspace = true
 hypatia-model.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
 xkbcommon = "0.9"

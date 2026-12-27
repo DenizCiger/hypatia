@@ -1,0 +1,20 @@
+Hypatia für Windows
+===================
+
+Starten: Doppelklick auf Hypatia.exe. Der Ordner muss ganz entpackt sein, sonst fehlt FriCAS,
+das die Ergebnisse von → berechnet.
+
+Windows warnt beim ersten Start vielleicht vor einem unbekannten Herausgeber: "Weitere
+Informationen", dann "Trotzdem ausführen". Hypatia ist nicht signiert, weil das Geld kostet.
+Der Quelltext ist öffentlich.
+
+Im Ordner "Beispiele" sind Arbeitsblätter zum Anschauen. Eine erste Aufgabe, alle Tasten und
+was anders ist als in Mathcad:
+
+    https://github.com/DenizCiger/hypatia
+
+Etwas geht nicht? Dort unter "Issues" melden, mit der Version: Sie steht im Fenster, wenn die
+Maus auf der Meldung ganz unten bleibt.
+
+Hypatia ist freie Software unter der GPL 3 (LICENSE.txt) und kommt ohne Garantie. Was von anderen
+dabei ist, steht in THIRD-PARTY-LICENSES.txt und BUNDLED.txt.

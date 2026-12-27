@@ -344,7 +344,7 @@ fn compare_all(name: &str) {
 
 /// Lines marked with `!` are known to differ.
 pub fn compare(recorded: &str) {
-    if std::process::Command::new("fricas").arg("--version").output().is_err() {
+    if hypatia_cas::missing().is_some() {
         eprintln!("FriCAS not installed: skipped");
         return;
     }
@@ -695,7 +695,7 @@ fn formulas_with_i_and_names() {
 /// that the conditions allow (above 0: below it Mathcad's forms with `atan(…/sin(a))` are off by `π`).
 #[test]
 fn results_with_i_and_up_to_a_name_have_the_right_value() {
-    if std::process::Command::new("fricas").arg("--version").output().is_err() {
+    if hypatia_cas::missing().is_some() {
         eprintln!("FriCAS not installed: skipped");
         return;
     }
@@ -785,7 +785,7 @@ fn results_with_i_and_up_to_a_name_have_the_right_value() {
 /// The condition that the message proposes is enough: with it there is a value.
 #[test]
 fn the_proposed_condition_leads_to_a_value() {
-    if std::process::Command::new("fricas").arg("--version").output().is_err() {
+    if hypatia_cas::missing().is_some() {
         eprintln!("FriCAS not installed: skipped");
         return;
     }
@@ -891,7 +891,7 @@ fn sheet_of(all: Vec<Expr>) -> Worksheet {
 /// the names have these numbers from the beginning.
 #[test]
 fn results_have_the_right_value() {
-    if std::process::Command::new("fricas").arg("--version").output().is_err() {
+    if hypatia_cas::missing().is_some() {
         eprintln!("FriCAS not installed: skipped");
         return;
     }
@@ -1033,7 +1033,7 @@ fn results_have_the_right_value() {
 /// Plain `→` of many formulas put together from small parts: the number is the same as before.
 #[test]
 fn plain_formulas_have_the_right_value() {
-    if std::process::Command::new("fricas").arg("--version").output().is_err() {
+    if hypatia_cas::missing().is_some() {
         eprintln!("FriCAS not installed: skipped");
         return;
     }
@@ -1149,7 +1149,7 @@ fn wrong_values(asked: &[String], word: &str, given: &[Expr]) -> Vec<String> {
 /// `simplify`, `expand` and the integrals of sines and cosines: another form, but the same number.
 #[test]
 fn angles_have_the_right_value() {
-    if std::process::Command::new("fricas").arg("--version").output().is_err() {
+    if hypatia_cas::missing().is_some() {
         eprintln!("FriCAS not installed: skipped");
         return;
     }
@@ -1283,7 +1283,7 @@ fn special(e: &Expr, scope: &[Expr]) -> Expr {
 /// `Σ` and `Π` up to a name or to `∞`: with a number for the name the result is what adding up gives.
 #[test]
 fn sums_to_a_name_have_the_right_value() {
-    if std::process::Command::new("fricas").arg("--version").output().is_err() {
+    if hypatia_cas::missing().is_some() {
         eprintln!("FriCAS not installed: skipped");
         return;
     }

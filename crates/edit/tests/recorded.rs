@@ -189,7 +189,7 @@ fn as_mathcad_makes_it() {
             Some((known, q, a))
         })
         .collect();
-    let mut k = Keyboard::austrian().expect("xkb layout 'at'");
+    let mut k = Keyboard::austrian();
     let typed: Vec<Option<Expr>> = lines.iter().map(|(_, q, _)| typed(&mut k, q)).collect();
     let answers =
         saved(&typed.iter().map(|e| e.clone().unwrap_or(Expr::Placeholder)).collect::<Vec<_>>());

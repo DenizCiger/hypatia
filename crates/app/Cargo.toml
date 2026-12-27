@@ -6,6 +6,9 @@ rust-version.workspace = true
 publish.workspace = true
 license.workspace = true
 
+[build-dependencies]
+winresource = "0.1"
+
 [lints]
 workspace = true
 
@@ -25,6 +28,14 @@ hypatia-render.workspace = true
 # The file dialog: the desktop's own (portal), else zenity.
 rfd = { version = "0.17", default-features = false, features = ["xdg-portal"] }
 iced = { version = "0.14", features = ["canvas", "image", "advanced", "smol"] }
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+# A PDF is printed by the program that shows it.
+open = "5"
+
+[target.'cfg(windows)'.dependencies]
+# Where the user's documents are: OneDrive moves them.
+known-folders = "1"
 
 [dev-dependencies]
 roxmltree = "0.21"

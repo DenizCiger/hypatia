@@ -1,4 +1,5 @@
-use xkbcommon::xkb;
+#[cfg(target_os = "linux")]
+use crate::system::System;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Mods {
@@ -26,16 +27,33 @@ pub enum Press {
     Nothing,
 }
 
+/// What a key types; `dead`: an accent that waits for the next key.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Sign {
+    pub c: char,
+    pub dead: bool,
+}
+
+/// What the window says about a key, for systems that work this out by themselves (Windows, macOS).
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Typed<'a> {
+    /// The sign without any of Shift, Ctrl and Alt, and the one with Shift. `None` for an accent.
+    pub base: Option<char>,
+    pub shifted: Option<char>,
+    /// What came out of it, an accent before it included.
+    pub text: Option<&'a str>,
+}
+
+#[derive(Default)]
 pub struct Keyboard {
-    keymap: xkb::Keymap,
-    /// Which of its layouts is switched on.
-    group: u32,
+    /// The user's, where the system describes it; else the Austrian one below.
+    #[cfg(target_os = "linux")]
+    system: Option<System>,
     pending: Option<char>,
 }
 
-fn context() -> xkb::Context {
-    xkb::Context::new(xkb::CONTEXT_NO_FLAGS)
-}
+/// An accent only the system knows.
+const SOME_ACCENT: char = '◌';
 
 /// The digits of the number pad and its decimal sign; with Num Lock they are the second level.
 fn on_number_pad(evdev: u32) -> bool {
@@ -43,12 +61,12 @@ fn on_number_pad(evdev: u32) -> bool {
 }
 
 impl Keyboard {
-    /// `None` if the system has no Austrian layout installed.
-    pub fn austrian() -> Option<Self> {
-        Self::named("evdev", "pc105", "at", "", "")
+    pub fn austrian() -> Self {
+        Self::default()
     }
 
     /// The keyboard of an X server, by the names it was set with. Several layouts stand with commas.
+    #[cfg(target_os = "linux")]
     pub fn named(
         rules: &str,
         model: &str,
@@ -56,51 +74,46 @@ impl Keyboard {
         variant: &str,
         options: &str,
     ) -> Option<Self> {
-        let flags = xkb::KEYMAP_COMPILE_NO_FLAGS;
-        let options = Some(options.to_owned());
-        let of =
-            |ctx| xkb::Keymap::new_from_names(ctx, rules, model, layout, variant, options, flags);
-        Some(Self { keymap: of(&context())?, group: 0, pending: None })
+        let system = Some(System::named(rules, model, layout, variant, options)?);
+        Some(Self { system, pending: None })
     }
 
     /// The keyboard as a Wayland compositor describes it.
+    #[cfg(target_os = "linux")]
     pub fn described(keymap: &str) -> Option<Self> {
-        let (format, flags) = (xkb::KEYMAP_FORMAT_TEXT_V1, xkb::KEYMAP_COMPILE_NO_FLAGS);
-        let keymap = xkb::Keymap::new_from_string(&context(), keymap.to_owned(), format, flags)?;
-        Some(Self { keymap, group: 0, pending: None })
+        Some(Self { system: Some(System::described(keymap)?), pending: None })
     }
 
     /// Switch to another of its layouts.
+    #[cfg(target_os = "linux")]
     pub fn switch(&mut self, group: u32) {
-        self.group = group;
+        if let Some(s) = &mut self.system {
+            s.group = group;
+        }
     }
 
-    fn sym(&self, evdev: u32, level: u32) -> Option<xkb::Keysym> {
-        let key = xkb::Keycode::new(evdev + 8);
-        // Some keys are the same in all layouts and have only one.
-        let group = self.group % self.keymap.num_layouts_for_key(key).max(1);
-        self.keymap.key_get_syms_by_level(key, group, level).first().copied()
-    }
-
-    /// What the key types at this level, also an accent alone.
-    fn sign(&self, evdev: u32, level: u32) -> Option<char> {
-        self.sym(evdev, level).and_then(|s| dead(s).or_else(|| printable(s)))
+    fn sign(&self, evdev: u32, level: u32) -> Option<Sign> {
+        #[cfg(target_os = "linux")]
+        if let Some(s) = &self.system {
+            return s.sign(evdev, level);
+        }
+        austrian(evdev, level)
     }
 
     /// The shortcut of the German table for Ctrl and this key. What counts is what the key types: `+` with
     /// Shift is `Strg++` where `+` needs Shift. A shifted letter or digit is always that with Shift, unless
     /// what it types is a shortcut itself.
-    fn shortcut(&self, evdev: u32, shift: bool) -> Option<Shortcut> {
-        let base = self.sign(evdev, 0)?;
-        if shift && let Some(typed) = self.sign(evdev, 1).filter(|c| !c.is_alphabetic()) {
+    fn shortcut(base: Option<char>, shifted: Option<char>, shift: bool) -> Press {
+        let Some(base) = base else { return Press::Nothing };
+        if shift && let Some(typed) = shifted.filter(|c| !c.is_alphabetic()) {
             let all = [(typed, false), (base, true), (typed, true)];
             let known = all
                 .map(|(base, shift)| Shortcut { base, shift })
                 .into_iter()
                 .find(|s| crate::command(s).is_some());
-            return Some(known.unwrap_or(Shortcut { base, shift }));
+            return Press::Shortcut(known.unwrap_or(Shortcut { base, shift }));
         }
-        Some(Shortcut { base, shift })
+        Press::Shortcut(Shortcut { base, shift })
     }
 
     /// `evdev` is the kernel's key code (30 is the key right of caps lock).
@@ -109,12 +122,14 @@ impl Keyboard {
         let level3 = m.altgr || (m.ctrl && m.alt);
         if m.ctrl && !level3 {
             self.pending = None;
-            return self.shortcut(evdev, m.shift).map_or(Press::Nothing, Press::Shortcut);
+            let sign = |level| self.sign(evdev, level).map(|s| s.c);
+            return Self::shortcut(sign(0), sign(1), m.shift);
         }
         let level =
             if on_number_pad(evdev) { 1 } else { u32::from(m.shift) + 2 * u32::from(level3) };
-        let Some(sym) = self.sym(evdev, level) else { return Press::Nothing };
-        if let Some(d) = dead(sym) {
+        let Some(Sign { c, dead }) = self.sign(evdev, level) else { return Press::Nothing };
+        if dead {
+            let d = c;
             // Twice types the bare accent.
             if self.pending.take() == Some(d) {
                 return Press::Text(d.to_string());
@@ -122,11 +137,32 @@ impl Keyboard {
             self.pending = Some(d);
             return Press::Dead(d);
         }
-        let Some(c) = printable(sym) else { return Press::Nothing };
         Press::Text(match self.pending.take() {
             Some(d) => combine(d, c),
             None => c.to_string(),
         })
+    }
+
+    /// The same where the system says what was typed.
+    pub fn typed(&mut self, evdev: u32, typed: Typed, m: Mods) -> Press {
+        if m.ctrl && !m.altgr && !m.alt {
+            self.pending = None;
+            // An accent alone is told without its sign.
+            let sign = |level| self.sign(evdev, level).filter(|s| s.dead).map(|s| s.c);
+            let base = typed.base.or_else(|| sign(0));
+            return Self::shortcut(base, typed.shifted.or_else(|| sign(1)), m.shift);
+        }
+        match typed.text.map(|t| t.replace(char::is_control, "")).filter(|t| !t.is_empty()) {
+            Some(t) => {
+                self.pending = None;
+                Press::Text(t)
+            }
+            None if typed.shifted.is_none() => {
+                self.pending = Some(SOME_ACCENT);
+                Press::Dead(SOME_ACCENT)
+            }
+            None => Press::Nothing,
+        }
     }
 
     /// An accent key was pressed and waits for the next one: `^` and a space is the sign itself.
@@ -145,19 +181,81 @@ impl Keyboard {
     }
 }
 
-fn printable(s: xkb::Keysym) -> Option<char> {
-    xkb::keysym_to_utf8(s).chars().next().filter(|c| !c.is_control())
-}
+/// The Austrian keyboard, which is the German one: what each key types alone, with Shift, with AltGr and with
+/// both. `◌` marks an accent. The number pad is as with Shift, see `press`.
+#[rustfmt::skip]
+const AUSTRIAN: [(u32, [&str; 4]); 64] = [
+    (2, ["1", "!", "¹", "¡"]),
+    (3, ["2", "\"", "²", "⅛"]),
+    (4, ["3", "§", "³", "£"]),
+    (5, ["4", "$", "¼", "¤"]),
+    (6, ["5", "%", "½", "⅜"]),
+    (7, ["6", "&", "¬", "⅝"]),
+    (8, ["7", "/", "{", "⅞"]),
+    (9, ["8", "(", "[", "™"]),
+    (10, ["9", ")", "]", "±"]),
+    (11, ["0", "=", "}", "°"]),
+    (12, ["ß", "?", "\\", "¿"]),
+    (13, ["◌´", "◌`", "", ""]),
+    (16, ["q", "Q", "@", "Ω"]),
+    (17, ["w", "W", "ſ", "§"]),
+    (18, ["e", "E", "€", "€"]),
+    (19, ["r", "R", "¶", "®"]),
+    (20, ["t", "T", "ŧ", "Ŧ"]),
+    (21, ["z", "Z", "←", "¥"]),
+    (22, ["u", "U", "↓", "↑"]),
+    (23, ["i", "I", "→", "ı"]),
+    (24, ["o", "O", "ø", "Ø"]),
+    (25, ["p", "P", "þ", "Þ"]),
+    (26, ["ü", "Ü", "◌¨", ""]),
+    (27, ["+", "*", "~", "¯"]),
+    (30, ["a", "A", "æ", "Æ"]),
+    (31, ["s", "S", "ſ", "ẞ"]),
+    (32, ["d", "D", "ð", "Ð"]),
+    (33, ["f", "F", "đ", "ª"]),
+    (34, ["g", "G", "ŋ", "Ŋ"]),
+    (35, ["h", "H", "ħ", "Ħ"]),
+    (36, ["j", "J", "", ""]),
+    (37, ["k", "K", "ĸ", "&"]),
+    (38, ["l", "L", "ł", "Ł"]),
+    (39, ["ö", "Ö", "", ""]),
+    (40, ["ä", "Ä", "◌^", ""]),
+    (41, ["◌^", "°", "′", "″"]),
+    (43, ["#", "'", "’", ""]),
+    (44, ["y", "Y", "»", "›"]),
+    (45, ["x", "X", "«", "‹"]),
+    (46, ["c", "C", "¢", "©"]),
+    (47, ["v", "V", "„", "‚"]),
+    (48, ["b", "B", "“", "‘"]),
+    (49, ["n", "N", "”", "’"]),
+    (50, ["m", "M", "µ", "º"]),
+    (51, [",", ";", "·", "×"]),
+    (52, [".", ":", "…", "÷"]),
+    (53, ["-", "_", "–", "—"]),
+    (55, ["*", "*", "*", "*"]),
+    (57, [" ", "", "", ""]),
+    (71, ["", "7", "", ""]),
+    (72, ["", "8", "", ""]),
+    (73, ["", "9", "", ""]),
+    (74, ["-", "-", "-", "-"]),
+    (75, ["", "4", "", ""]),
+    (76, ["", "5", "", ""]),
+    (77, ["", "6", "", ""]),
+    (78, ["+", "+", "+", "+"]),
+    (79, ["", "1", "", ""]),
+    (80, ["", "2", "", ""]),
+    (81, ["", "3", "", ""]),
+    (82, ["", "0", "", ""]),
+    (83, ["", ",", "", ""]),
+    (86, ["<", ">", "|", ""]),
+    (98, ["/", "/", "/", "/"]),
+];
 
-fn dead(s: xkb::Keysym) -> Option<char> {
-    match xkb::keysym_get_name(s).as_str() {
-        "dead_circumflex" => Some('^'),
-        "dead_acute" => Some('´'),
-        "dead_grave" => Some('`'),
-        "dead_tilde" => Some('~'),
-        "dead_diaeresis" => Some('¨'),
-        _ => None,
-    }
+fn austrian(evdev: u32, level: u32) -> Option<Sign> {
+    let (_, levels) = AUSTRIAN.iter().find(|(key, _)| *key == evdev)?;
+    let s = levels.get(level as usize)?;
+    let accent = s.strip_prefix(SOME_ACCENT);
+    Some(Sign { c: accent.unwrap_or(s).chars().next()?, dead: accent.is_some() })
 }
 
 /// As on Windows: accent and vowel combine, accent and space is the accent, else both are typed.
@@ -186,11 +284,9 @@ fn combine(d: char, c: char) -> String {
 /// The key and modifiers that type `c` on an Austrian keyboard, for tests and key hints.
 /// Accents need a following space.
 pub fn position(c: char) -> Option<(u32, Mods)> {
-    let k = Keyboard::austrian()?;
     for level in 0..4 {
         for evdev in (2..=13).chain(16..=27).chain(30..=41).chain(43..=53).chain([57, 86]) {
-            let Some(s) = k.sym(evdev, level) else { continue };
-            if dead(s).or_else(|| printable(s)) == Some(c) {
+            if austrian(evdev, level).is_some_and(|s| s.c == c) {
                 let mods = Mods { shift: level % 2 == 1, altgr: level >= 2, ..Mods::default() };
                 return Some((evdev, mods));
             }
@@ -214,7 +310,7 @@ mod tests {
 
     #[test]
     fn shortcuts_by_physical_key() {
-        let mut k = Keyboard::austrian().unwrap();
+        let mut k = Keyboard::austrian();
         let shift = Mods { shift: true, ..CTRL };
         // (evdev code, US keycap): ] = [ - \ / y
         assert_eq!(k.press(27, CTRL), sc('+', false));
@@ -229,10 +325,12 @@ mod tests {
         assert_eq!(k.press(41, shift), sc('^', true));
     }
 
+    #[cfg(target_os = "linux")]
     fn us() -> Keyboard {
         Keyboard::named("evdev", "pc105", "us", "", "").unwrap()
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn a_shortcut_is_the_key_that_types_its_sign() {
         let mut k = us();
@@ -257,15 +355,16 @@ mod tests {
 
     #[test]
     fn every_german_shortcut_stays_where_it_was() {
-        let mut k = Keyboard::austrian().unwrap();
+        let mut k = Keyboard::austrian();
         for evdev in (2..=13).chain(16..=27).chain(30..=41).chain(43..=53) {
             for shift in [false, true] {
-                let base = k.sign(evdev, 0).unwrap();
+                let base = k.sign(evdev, 0).unwrap().c;
                 assert_eq!(k.press(evdev, Mods { shift, ..CTRL }), sc(base, shift));
             }
         }
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn text_is_what_is_printed_on_the_keys() {
         let mut k = us();
@@ -284,7 +383,7 @@ mod tests {
         assert_eq!(k.press(41, NONE), Press::Dead('^'));
         assert_eq!(k.press(3, NONE), text("^2"));
         // As a compositor sends it.
-        let sent = k.keymap.get_as_string(xkb::KEYMAP_FORMAT_TEXT_V1);
+        let sent = k.system.unwrap().text();
         let mut k = Keyboard::described(&sent).unwrap();
         k.switch(1);
         assert_eq!(k.press(27, NONE), text("+"));
@@ -293,15 +392,16 @@ mod tests {
 
     #[test]
     fn the_number_pad_types_digits() {
-        let mut k = Keyboard::austrian().unwrap();
+        let mut k = Keyboard::austrian();
         let typed: Vec<_> = [82, 79, 71, 83, 78, 98].map(|key| k.press(key, NONE)).into();
         assert_eq!(typed, ["0", "1", "7", ",", "+", "/"].map(text));
+        #[cfg(target_os = "linux")]
         assert_eq!(us().press(83, NONE), text("."));
     }
 
     #[test]
     fn altgr_and_the_iso_key() {
-        let mut k = Keyboard::austrian().unwrap();
+        let mut k = Keyboard::austrian();
         let altgr = Mods { altgr: true, ..NONE };
         assert_eq!(k.press(12, altgr), text("\\"));
         assert_eq!(k.press(12, Mods { alt: true, ..CTRL }), text("\\"));
@@ -310,9 +410,45 @@ mod tests {
         assert_eq!(k.press(86, Mods { shift: true, ..NONE }), text(">"));
     }
 
+    /// The table is the keyboard Linux has under this name.
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn the_table_is_the_austrian_keyboard() {
+        let system = Keyboard::named("evdev", "pc105", "at", "", "").unwrap();
+        for (key, _) in AUSTRIAN {
+            for level in 0..4 {
+                assert_eq!(system.sign(key, level), austrian(key, level), "{key} {level}");
+            }
+        }
+    }
+
+    /// As Windows tells it.
+    #[test]
+    fn a_window_that_knows_what_was_typed() {
+        let mut k = Keyboard::austrian();
+        let key = |base, shifted, text| Typed { base, shifted, text };
+        let shift = Mods { shift: true, ..CTRL };
+        let altgr = Mods { altgr: true, ..NONE };
+        // Ctrl+Shift+3 on a US keyboard, Ctrl+Shift+4, Strg+Ä
+        assert_eq!(k.typed(4, key(Some('3'), Some('#'), None), shift), sc('#', false));
+        assert_eq!(k.typed(5, key(Some('4'), Some('$'), None), shift), sc('4', true));
+        assert_eq!(k.typed(40, key(Some('ä'), Some('ä'), Some("\u{1}")), CTRL), sc('ä', false));
+        // An accent has no sign: Strg+Umschalt+^ is the norm.
+        assert_eq!(k.typed(41, key(None, Some('°'), None), shift), sc('^', true));
+        assert_eq!(k.typed(12, key(Some('ß'), Some('\\'), Some("\\")), altgr), text("\\"));
+        assert_eq!(k.typed(41, key(None, None, None), NONE), Press::Dead(SOME_ACCENT));
+        assert!(k.waiting());
+        assert_eq!(k.typed(3, key(Some('2'), Some('2'), Some("^2")), NONE), text("^2"));
+        assert!(!k.waiting());
+        assert_eq!(
+            k.typed(14, key(Some('\u{8}'), Some('\u{8}'), Some("\u{8}")), NONE),
+            Press::Nothing
+        );
+    }
+
     #[test]
     fn dead_keys() {
-        let mut k = Keyboard::austrian().unwrap();
+        let mut k = Keyboard::austrian();
         assert_eq!(k.press(41, NONE), Press::Dead('^'));
         assert!(k.waiting());
         assert_eq!(k.press(3, NONE), text("^2"));

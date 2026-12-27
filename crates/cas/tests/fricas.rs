@@ -4,7 +4,7 @@ use hypatia_eval::Entry;
 use hypatia_model::{Expr, Ident, Op};
 
 fn fricas() -> Option<Fricas> {
-    let found = std::process::Command::new("fricas").arg("--version").output().is_ok();
+    let found = hypatia_cas::missing().is_none();
     if !found {
         eprintln!("FriCAS not installed: skipped");
     }

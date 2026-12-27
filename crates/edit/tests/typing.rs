@@ -12,7 +12,7 @@ fn keys(script: &str) -> Editor {
 }
 
 fn type_into(ed: &mut Editor, script: &str) {
-    let mut k = Keyboard::austrian().expect("xkb layout 'at'");
+    let mut k = Keyboard::austrian();
     let mut rest = script;
     while let Some(c) = rest.chars().next() {
         if c == '<'

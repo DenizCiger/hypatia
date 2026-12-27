@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# packaging/windows/bundle   What people download for Windows, in dist/: a .zip with Hypatia, FriCAS and the examples,
+#                            and an installer if Inno Setup is there. After: cargo build --release --locked -p hypatia
+# packaging/windows/bundle fricas DIR   Only FriCAS, into DIR. For the tests: HYPATIA_FRICAS=DIR
+# In the Git Bash of Windows.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+fricas=1.4.0
+sum=bbac0555aed7aa58f0f5f3471f9fcdd52e7cebb8d47464d0bf486c78e9ac8c4b
+
+# What Hypatia needs of the official build: neither its sources nor its help.
+get_fricas() {
+  local t; t=$(mktemp -d)
+  curl -sSfL --retry 3 -o "$t/f.zip" "https://github.com/fricas/fricas/releases/download/$fricas/fricas-$fricas-windows-x86-64.zip"
+  echo "$sum  $t/f.zip" | sha256sum -c - >/dev/null
+  unzip -q "$t/f.zip" -d "$t"
+  mkdir -p "$1/lib"
+  mv "$t"/FriCAS-windows-x86-64/{bin,algebra} "$1/"
+  mv "$t"/FriCAS-windows-x86-64/lib/{libspad.so,gmp_wrap.so,libgmp-10.dll,copyright} "$1/lib/"
+  rm -rf "$t"
+  python packaging/windows/utf8 "$1/bin/FRICASsys.exe"
+}
+if [ "${1:-}" = fricas ]; then get_fricas "$2"; exit; fi
+
+version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+to=dist/Hypatia
+rm -rf dist; mkdir -p "$to/Beispiele"
+cp target/release/hypatia.exe "$to/Hypatia.exe"
+get_fricas "$to/fricas"
+cp examples/*.mcdx "$to/Beispiele/"
+cp LICENSE "$to/LICENSE.txt"
+cp THIRD-PARTY-LICENSES.txt packaging/BUNDLED.txt packaging/windows/LIESMICH.txt "$to/"
+sed -i 's/\r*$/\r/' "$to"/*.txt
+(cd dist && 7z a -bso0 -mx=9 "Hypatia-$version-Windows.zip" Hypatia)
+iscc="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+if [ -x "$iscc" ]; then MSYS2_ARG_CONV_EXCL='*' "$iscc" /Qp "/DVersion=$version" packaging/windows/hypatia.iss; fi
+ls -l dist

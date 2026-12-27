@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""packaging/windows/utf8 FRICASsys.exe   FriCAS loads its own library by a name in UTF-8, which Windows takes for one
+in the PC's code page: in a folder with an umlaut it does not start. The manifest inside the program can say that it
+means UTF-8 (Windows 10 since 2019). The setting takes the place of the comments there, so that nothing moves."""
+import re, sys
+
+path = sys.argv[1]
+with open(path, "rb") as f:
+    program = f.read()
+[old] = re.findall(rb"<assembly .*?</assembly>", program, re.S)
+setting = (b'<application xmlns="urn:schemas-microsoft-com:asm.v3"><windowsSettings>'
+    b'<activeCodePage xmlns="http://schemas.microsoft.com/SMI/2019/WindowsSettings">UTF-8</activeCodePage>'
+    b"</windowsSettings></application>")
+new = re.sub(rb"\s*<!--.*?-->", b"", old, flags=re.S).replace(b"</assembly>", setting + b"</assembly>")
+room = len(old) - len(new)
+if b"activeCodePage" in old or room < 0:
+    sys.exit(f"{path}: another manifest than expected")
+new = new.replace(b"</assembly>", b" " * room + b"</assembly>")
+with open(path, "wb") as f:
+    f.write(program.replace(old, new))

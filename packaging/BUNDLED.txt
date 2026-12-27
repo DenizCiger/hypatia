@@ -1,0 +1,12 @@
+Beside Hypatia in the downloads for Windows and macOS, as programs of their own
+===============================================================================
+
+FriCAS 1.4.0, in the folder "fricas"
+    BSD-3-Clause, see fricas/lib/copyright. Sources: https://github.com/fricas/fricas
+    The official build without its sources and help; under Windows with one setting more, for folders with
+    umlauts (packaging/windows/utf8 in Hypatia's sources). It contains SBCL (public domain, parts under
+    BSD-like licences), https://www.sbcl.org
+
+GMP, a library FriCAS uses (fricas/lib/libgmp-10.dll or libgmp.10.dylib)
+    LGPL-3.0-or-later or GPL-2.0-or-later, unchanged. Sources: https://gmplib.org
+    The text of the GPL is in LICENSE.txt. The LGPL adds to it: https://www.gnu.org/licenses/lgpl-3.0

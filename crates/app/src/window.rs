@@ -92,8 +92,9 @@ struct App {
     view: Size,
     mods: keyboard::Modifiers,
     altgr: bool,
-    keyboard: Option<Keyboard>,
+    keyboard: Keyboard,
     /// What it was made from; `None`: the Austrian one, for want of a better one.
+    #[cfg(target_os = "linux")]
     layout: Option<programs::Layout>,
     editing: Option<Editing>,
     /// A text being changed; never together with `editing`.
@@ -487,12 +488,13 @@ enum Msg {
     /// The worksheet picked in the dialog of Strg+O.
     Open(Option<PathBuf>),
     /// Files were dropped at this point of the window.
+    #[cfg_attr(not(target_os = "linux"), allow(dead_code, reason = "the window tells it there"))]
     Dropped(Vec<PathBuf>, Point),
     /// One of them, where they come without the place; it is asked for after the last.
     DroppedFile(PathBuf),
     DroppedAll,
     /// The printer's program took it, or why not.
-    Printed(Result<&'static str, String>),
+    Printed(Result<String, String>),
     /// There are results from the background.
     Calculated,
     /// Every two seconds: keep a recovery copy of unsaved changes.
@@ -622,6 +624,7 @@ pub fn run(file: Option<PathBuf>) -> iced::Result {
             min_size: Some(Size::new(480.0, 300.0)),
             // It asks first, if there are changes.
             exit_on_close_request: false,
+            #[cfg(target_os = "linux")]
             platform_specific: window::settings::PlatformSpecific {
                 application_id: "hypatia".into(),
                 ..Default::default()
@@ -689,18 +692,7 @@ impl App {
         };
         let (mut app, task) = Self::with_engine(file, recovery, &engine);
         app.system = Some(hypatia_clipboard::Clipboard::default());
-        let (tx, drops) = iced::futures::channel::mpsc::unbounded();
-        hypatia_clipboard::on_drop(move |d| {
-            let _ = tx.unbounded_send(d);
-        });
-        let tasks = [
-            task,
-            Task::run(woken, |()| Msg::Calculated),
-            Task::run(drops, |d| {
-                let at = Point::new(d.x as f32, d.y as f32);
-                Msg::Dropped(hypatia_clipboard::files(&d.uris), at)
-            }),
-        ];
+        let tasks = [task, Task::run(woken, |()| Msg::Calculated), programs::drops()];
         (app, Task::batch(tasks))
     }
 
@@ -751,11 +743,8 @@ impl App {
         engine: &dyn Fn() -> Background,
     ) -> (Self, Task<Msg>) {
         let keyboard = Keyboard::austrian();
-        let mut status = if keyboard.is_none() {
-            "Tastaturlayout fehlt: Tippen geht vielleicht nicht.\nxkeyboard-config ist nicht installiert.".to_owned()
-        } else {
-            hypatia_cas::missing().unwrap_or("Klicken und tippen. Strg+S speichert.".into())
-        };
+        let mut status =
+            hypatia_cas::missing().unwrap_or("Klicken und tippen. Strg+S speichert.".into());
         let mut changed = false;
         let read = file.map(|f| files::read_worksheet(f));
         let known = match (&read, file) {
@@ -843,6 +832,7 @@ impl App {
             mods: keyboard::Modifiers::default(),
             altgr: false,
             keyboard,
+            #[cfg(target_os = "linux")]
             layout: None,
             editing: None,
             writing: None,
@@ -1683,7 +1673,7 @@ impl App {
     /// `Das` and a space: the formula becomes a text, wherever the cursor is in it, as in Mathcad.
     fn word_to_text(&mut self, mods: keyboard::Modifiers) -> bool {
         // `A^ -1`: the space only finishes the accent key `^`.
-        let accent = self.keyboard.as_ref().is_some_and(|k| k.waiting());
+        let accent = self.keyboard.waiting();
         if accent || mods.shift() || mods.control() || mods.alt() {
             return false;
         }
@@ -2973,11 +2963,13 @@ impl App {
                 physical_key,
                 modifiers,
                 location,
+                text,
                 ..
             } => {
                 // `key` is what a key does without Num Lock, too: 7 would be Home.
                 let digit = location == keyboard::Location::Numpad
                     && matches!(modified_key, Key::Character(_));
+                let shifted = modified_key.clone();
                 let key = if digit { modified_key } else { key };
                 if physical_key == Physical::Code(keyboard::key::Code::AltRight) {
                     self.altgr = true;
@@ -3002,15 +2994,13 @@ impl App {
                 if matches!(key, Key::Named(_)) && code != keyboard::key::Code::Space {
                     return;
                 }
-                self.look_at_keyboard();
-                let Some(kb) = &mut self.keyboard else { return };
                 let mods = Mods {
                     ctrl: modifiers.control(),
                     shift: modifiers.shift(),
                     alt: modifiers.alt() && !self.altgr,
                     altgr: self.altgr,
                 };
-                let press = kb.press(ev, mods);
+                let press = self.meaning(ev, mods, (&key, &shifted, text.as_deref()));
                 if let Press::Shortcut(s) = &press
                     && (s.base, s.shift) == ('f', false)
                 {
@@ -3187,7 +3177,7 @@ impl App {
         );
         // An accent key that waits for its letter: they only take it back (recorded).
         let typing = self.editing.is_some() || self.writing.is_some();
-        if moves && typing && self.keyboard.as_mut().is_some_and(Keyboard::drop_accent) {
+        if moves && typing && self.keyboard.drop_accent() {
             return true;
         }
         if n == Named::Enter && mods.control() {
@@ -3443,12 +3433,15 @@ impl App {
             }
             Msg::DroppedAll => {
                 let paths = std::mem::take(&mut self.dropping);
-                let at = self.system.as_mut().and_then(|s| s.pointer()).unwrap_or_default();
+                // Not every system tells where: then it goes to the middle.
+                let at = self.system.as_mut().and_then(|s| s.pointer());
+                let at = at.map(|at| Point::new(at.0 / self.dpi, at.1 / self.dpi));
+                let at = at.unwrap_or(Point::new(self.view.width / 2.0, self.view.height / 2.0));
                 if !paths.is_empty() {
-                    self.dropped(&paths, Point::new(at.0 / self.dpi, at.1 / self.dpi));
+                    self.dropped(&paths, at);
                 }
             }
-            Msg::Printed(Ok(by)) => self.status = format!("Zum Drucker geschickt ({by})"),
+            Msg::Printed(Ok(said)) => self.status = said,
             Msg::Printed(Err(e)) => self.status = format!("Nicht gedruckt: {e}"),
             Msg::Key(k) => self.key(k),
             Msg::Tab(t) => (self.tab, self.menu, self.group) = (t, None, 0),
@@ -6151,7 +6144,7 @@ mod tests {
         // Nor does the space that finishes the accent key `^` in `A^ -1` make a text.
         let mut a = start("A");
         let none = Mods { ctrl: false, shift: false, alt: false, altgr: false };
-        a.keyboard.as_mut().unwrap().press(41, none);
+        a.keyboard.press(41, none);
         assert!(!a.named(Named::Space, NONE) && !is_text(&a));
         // Undo brings the formula back, with its own steps.
         let mut a = start("wo");

@@ -3,8 +3,10 @@
 
 mod at;
 mod shortcuts;
+#[cfg(target_os = "linux")]
+mod system;
 
-pub use at::{Keyboard, Mods, Press, Shortcut, position};
+pub use at::{Keyboard, Mods, Press, Shortcut, Typed, position};
 pub use shortcuts::command;
 
 use hypatia_edit::Command;

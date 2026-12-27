@@ -144,6 +144,17 @@ pub fn day(time: std::time::SystemTime) -> Day {
     }
 }
 
+/// `%LOCALAPPDATA%\\Hypatia`, `~/Library/Application Support/Hypatia`.
+#[cfg(not(target_os = "linux"))]
+fn state_dir() -> PathBuf {
+    #[cfg(windows)]
+    let base = std::env::var_os("LOCALAPPDATA").map(PathBuf::from);
+    #[cfg(not(windows))]
+    let base = std::env::home_dir().map(|h| h.join("Library/Application Support"));
+    base.unwrap_or_else(std::env::temp_dir).join("Hypatia").join("recovery")
+}
+
+#[cfg(target_os = "linux")]
 fn state_dir() -> PathBuf {
     let base = std::env::var_os("XDG_STATE_HOME").map(PathBuf::from).unwrap_or_else(|| {
         let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_default();
@@ -322,12 +333,19 @@ pub fn new_file_name() -> PathBuf {
     free_name("Unbenannt", "-1")
 }
 
+fn documents() -> PathBuf {
+    #[cfg(windows)]
+    if let Some(dir) = known_folders::get_known_folder_path(known_folders::KnownFolder::Documents) {
+        return dir;
+    }
+    std::env::home_dir().unwrap_or_default().join("Documents")
+}
+
 /// `name` there, else with a number. `one`: how the first ends.
 fn free_name(name: &str, one: &str) -> PathBuf {
-    let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_default();
     // Tests leave nothing there.
-    let home = if cfg!(test) { std::env::temp_dir().join("hypatia-home") } else { home };
-    let dir = home.join("Documents/Hypatia");
+    let temp = || std::env::temp_dir().join("hypatia-home/Documents");
+    let dir = if cfg!(test) { temp() } else { documents() }.join("Hypatia");
     let first = std::iter::once(dir.join(format!("{name}{one}.mcdx")));
     let mut all = first.chain((2..).map(|i| dir.join(format!("{name}-{i}.mcdx"))));
     all.find(|p| !p.exists()).unwrap_or_else(|| dir.join(format!("{name}.mcdx")))
@@ -455,6 +473,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(unix)]
     fn links_permissions_and_long_names_survive_saving() {
         use std::os::unix::fs::{PermissionsExt, symlink};
         let dir = temp("kinds");
@@ -483,6 +502,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(unix)]
     fn what_cannot_be_written_leaves_everything_as_it_was() {
         use std::os::unix::fs::PermissionsExt;
         let dir = temp("refused");

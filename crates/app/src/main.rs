@@ -1,3 +1,7 @@
+//! The window of Hypatia, and what it can do without one.
+// Without a black window beside it.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 mod files;
 mod flow;
 mod keys;
@@ -18,7 +22,7 @@ fn versions() -> String {
     let fricas = hypatia_cas::version().unwrap_or("FriCAS fehlt oder startet nicht".into());
     let release = std::fs::read_to_string("/etc/os-release").unwrap_or_default();
     let name = release.lines().find_map(|l| l.strip_prefix("PRETTY_NAME="));
-    let system = name.unwrap_or("Linux").trim_matches(['"', '\'']);
+    let system = name.unwrap_or(std::env::consts::OS).trim_matches(['"', '\'']);
     let session = std::env::var("XDG_SESSION_TYPE").unwrap_or_default();
     format!("{VERSION}\n{fricas}\n{system} {session}").trim_end().to_owned()
 }
@@ -53,10 +57,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         ["--print", file] => {
             let s = sheet::Sheet::open(file.as_ref())?;
-            println!(
-                "An den Drucker geschickt ({})",
-                pdf::print(&pdf::export(&s)?, &s.file().name)?
-            );
+            println!("{}", pdf::print(&pdf::export(&s)?, &s.file().name)?);
         }
         ["-h" | "--help"] => println!("{USAGE}"),
         ["-V" | "--version"] => println!("{}", versions()),

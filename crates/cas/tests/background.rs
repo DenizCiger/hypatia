@@ -217,7 +217,7 @@ fn what_failed_without_fricas_is_tried_again() {
 /// With FriCAS itself: a calculation it cannot finish in time is given up when the formula goes.
 #[test]
 fn fricas_is_stopped() {
-    if std::process::Command::new("fricas").arg("--version").output().is_err() {
+    if hypatia_cas::missing().is_some() {
         eprintln!("FriCAS not installed: skipped");
         return;
     }

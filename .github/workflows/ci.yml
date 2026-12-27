@@ -64,3 +64,47 @@ jobs:
         with:
           name: hypatia-arch
           path: packaging/*.pkg.tar.zst
+
+  # All tests with the FriCAS that comes with it, in a folder as it may be called.
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - run: packaging/windows/bundle fricas "$RUNNER_TEMP/Jürgen M/f"
+      - run: HYPATIA_FRICAS="$RUNNER_TEMP/Jürgen M/f" cargo test --workspace --locked --no-fail-fast
+
+  # What people download for Windows.
+  windows-package:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      # Nothing of Microsoft's has to be installed first.
+      RUSTFLAGS: -C target-feature=+crt-static
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --release --locked -p hypatia
+      - run: choco install innosetup --no-progress -y
+      - run: packaging/windows/bundle
+      # As a user has it: unpacked, in a folder with a space and an umlaut.
+      - run: |
+          mkdir -p "$RUNNER_TEMP/Jürgen M" && cd "$RUNNER_TEMP/Jürgen M"
+          7z x -bso0 "$GITHUB_WORKSPACE"/dist/Hypatia-*-Windows.zip
+          for sheet in kanal kaffee; do
+            Hypatia/Hypatia.exe --png "$sheet.png" "Hypatia/Beispiele/$sheet.mcdx" 2>errors
+            if [ -s errors ]; then cat errors; exit 1; fi
+            Hypatia/Hypatia.exe --pdf "$sheet.pdf" "Hypatia/Beispiele/$sheet.mcdx"
+          done
+          ls -l
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hypatia-windows
+          path: |
+            dist/*.zip
+            dist/*.exe
+            ${{ runner.temp }}/Jürgen M/*.png
