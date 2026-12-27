@@ -1,0 +1,66 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev fricas
+      - run: rustup component add rustfmt clippy
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace
+      # Every library's licence fits, and its notices are in THIRD-PARTY-LICENSES.txt.
+      - run: tools/licences/collect --check
+
+  # The oldest Rust the README promises: `rust-version` in Cargo.toml.
+  oldest-rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev
+      - run: |
+          version=$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)
+          rustup toolchain install "$version" --profile minimal
+          cargo "+$version" check --workspace --all-targets --locked
+
+  # The two ways of the README, each in an empty system: what is missing in the README is missing here, too.
+  ubuntu:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["24.04", "26.04"]
+    container:
+      image: ubuntu:${{ matrix.version }}
+      # FriCAS of 24.04 switches off random addresses when it starts, which Docker forbids: it would crash.
+      options: --security-opt seccomp=unconfined
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - run: apt-get update && apt-get install -y git build-essential pkg-config libxkbcommon-dev libxkbcommon-x11-0 rustup fricas zenity
+      - run: rustup default stable
+      - uses: actions/checkout@v4
+      - run: cargo build --release --locked -p hypatia
+      - run: packaging/install /usr/local
+      - run: packaging/try
+      # The versions of FriCAS differ.
+      - run: cargo test --locked -p hypatia-cas
+
+  arch:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - run: pacman -Syu --noconfirm --needed git base-devel
+      - uses: actions/checkout@v4
+      # makepkg does not run as root.
+      - run: |
+          useradd -m builder
+          echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
+          chown -R builder .
+          cd packaging && sudo -u builder makepkg -si --noconfirm
+      - run: packaging/try
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hypatia-arch
+          path: packaging/*.pkg.tar.zst

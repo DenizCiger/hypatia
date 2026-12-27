@@ -1,0 +1,14 @@
+[package]
+name = "hypatia-layout"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+hypatia-model.workspace = true
+ttf-parser = "0.25"

@@ -1,0 +1,26 @@
+# Maintainer: the Hypatia contributors
+# Builds the checkout it is in: cd packaging && makepkg -si
+pkgname=hypatia
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Math worksheet that handles like Mathcad Prime, reads and writes .mcdx'
+url='https://github.com/DenizCiger/hypatia'
+arch=(x86_64)
+license=('GPL-3.0-only')
+depends=(fricas fontconfig glibc hicolor-icon-theme libgcc libxkbcommon xkeyboard-config zenity
+  # Loaded when needed, for Wayland, X11 and the graphics card
+  libglvnd libx11 libxcursor libxi libxkbcommon-x11 vulkan-icd-loader wayland)
+optdepends=('cups: printing (lp)' 'xdg-desktop-portal: the file dialog of the desktop')
+makedepends=(cargo)
+options=(!debug !lto)
+source=()
+
+build() {
+  cd "$startdir/.."
+  cargo build --release --locked -p hypatia --target-dir "$srcdir/target"
+}
+
+package() {
+  cd "$startdir/.."
+  DESTDIR=$pkgdir BIN=$srcdir/target/release/hypatia packaging/install /usr
+}

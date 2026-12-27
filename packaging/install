@@ -1,0 +1,41 @@
+#!/bin/sh
+# packaging/install [PREFIX]     Installs the program that was built with `cargo build --release -p hypatia`,
+#                                with its entry in the menu, for *.mcdx files too. PREFIX is ~/.local if left out.
+# packaging/install -r [PREFIX]  Removes all of it again. Worksheets stay.
+# For packages: DESTDIR is put before every path, BIN is where the program was built.
+set -eu
+cd "$(dirname "$0")/.."
+remove=0
+[ "${1:-}" != -r ] || { remove=1; shift; }
+case "${1:-}" in -*) sed -n '2,5s/^# //p' packaging/install; exit 2 ;; esac
+prefix=${1:-$HOME/.local}
+to=${DESTDIR:-}$prefix
+bin=${BIN:-target/release/hypatia}
+
+if [ $remove = 0 ] && [ ! -x "$bin" ]; then
+  echo "$bin is not there. First: cargo build --release --locked -p hypatia" >&2; exit 1
+fi
+# file MODE FROM TO
+file() { if [ $remove = 1 ]; then rm -f "$to/$3"; else install -Dm"$1" "$2" "$to/$3"; fi; }
+file 755 "$bin" bin/hypatia
+file 644 packaging/hypatia.desktop share/applications/hypatia.desktop
+file 644 packaging/hypatia-mcdx.xml share/mime/packages/hypatia-mcdx.xml
+file 644 packaging/hypatia.svg share/icons/hicolor/scalable/apps/hypatia.svg
+file 644 THIRD-PARTY-LICENSES.txt share/licenses/hypatia/THIRD-PARTY-LICENSES.txt
+file 644 LICENSE share/licenses/hypatia/LICENSE
+[ $remove = 0 ] || rmdir "$to/share/licenses/hypatia" 2>/dev/null || true
+
+# The menu does not know every PATH: outside of a package its entry has the whole path.
+if [ $remove = 0 ] && [ -z "${DESTDIR:-}" ]; then
+  exec=$(printf '%s' "$to/bin/hypatia" | sed 's/[&|\\]/\\&/g')
+  sed "s|^Exec=hypatia|Exec=\"$exec\"|" packaging/hypatia.desktop >"$to/share/applications/hypatia.desktop"
+fi
+
+# A package manager does this by itself.
+[ -z "${DESTDIR:-}" ] || exit 0
+! command -v update-mime-database >/dev/null || update-mime-database "$to/share/mime" || true
+! command -v update-desktop-database >/dev/null || update-desktop-database -q "$to/share/applications" || true
+[ $remove = 0 ] || { echo "Removed from $to."; exit 0; }
+echo "Installed: $to/bin/hypatia"
+case ":$PATH:" in *":$to/bin:"*) ;; *) echo "$to/bin is not in your PATH: start it from the menu; in a terminal after logging in again." ;; esac
+command -v fricas >/dev/null || echo "FriCAS is missing: without it, → only gives simple results. Install the package fricas."

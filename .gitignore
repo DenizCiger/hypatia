@@ -1,0 +1,10 @@
+target/
+# Worksheets of others: never in the repository
+/corpus
+# Recordings of Mathcad and the scripts that make them: private, see CONTRIBUTING.md
+/lab
+*.log
+# What makepkg leaves
+/packaging/pkg/
+/packaging/src/
+/packaging/*.pkg.tar*

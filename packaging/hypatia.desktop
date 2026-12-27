@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Hypatia
+GenericName=Mathematisches Arbeitsblatt
+Comment=Arbeitsblätter wie Mathcad Prime
+Exec=hypatia %f
+Icon=hypatia
+Terminal=false
+Categories=Education;Science;Math;
+MimeType=application/vnd.ptc.mathcad.prime;application/x-mathcad-prime;

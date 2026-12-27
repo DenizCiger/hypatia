@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/vnd.ptc.mathcad.prime">
+    <comment>Mathcad Prime worksheet</comment>
+    <comment xml:lang="de">Mathcad-Prime-Arbeitsblatt</comment>
+    <glob pattern="*.mcdx"/>
+    <sub-class-of type="application/zip"/>
+  </mime-type>
+</mime-info>

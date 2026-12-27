@@ -1,0 +1,19 @@
+[package]
+name = "hypatia-clipboard"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# The one in vendor/, see [patch.crates-io] in the workspace.
+smithay-clipboard = "0.7.3"
+x11rb = { version = "0.13", features = ["xkb"] }
+
+[dev-dependencies]
+# The compositor of tests/wayland.rs.
+wayland-server = "0.31"

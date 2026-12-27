@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Was anders ist als in Mathcad / What is different from Mathcad
+    url: https://github.com/DenizCiger/hypatia/blob/main/docs/DIFFERENCES.md
+    about: Bitte zuerst hier nachsehen. / Please look here first.
+  - name: Sicherheitslücke / Security hole
+    url: https://github.com/DenizCiger/hypatia/security/policy
+    about: Bitte nicht öffentlich melden. / Please do not report it in public.

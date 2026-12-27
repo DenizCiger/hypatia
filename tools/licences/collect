@@ -1,0 +1,285 @@
+#!/usr/bin/env python3
+"""tools/licences/collect [--check]   Writes THIRD-PARTY-LICENSES.txt: what goes into the program and is not
+ours, with the notices its licences ask for. Fails when a crate has a licence that is not known to fit both
+GPL-3.0 and MIT, or when a notice is missing. --check writes nothing and fails when the file is not up to date.
+
+Run it after every change of Cargo.lock. What it cannot find out by itself (fonts, protocol descriptions,
+texts missing in the crates) is in the tables below. See docs/LICENCES.md."""
+import hashlib, html, json, os, re, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+OUT = os.path.join(ROOT, "THIRD-PARTY-LICENSES.txt")
+TARGETS = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"]
+
+# These may be in a program under GPL-3.0 as well as in one under MIT. Where a crate leaves the choice, the
+# first of them is taken. With the words by which a text is known to be this licence.
+FITS = {
+    "Apache-2.0": "TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION",
+    "MIT": "Permission is hereby granted, free of charge",
+    "Zlib": "This software is provided 'as-is'",
+    "BSD-2-Clause": "Redistribution and use in source and binary forms",
+    "BSD-3-Clause": "Redistribution and use in source and binary forms",
+    "ISC": "Permission to use, copy, modify, and/or distribute this software",
+    "Unicode-3.0": "UNICODE LICENSE V3",
+    "CC0-1.0": "CC0 1.0 Universal",
+}
+# One text for all crates under it, from texts/.
+COMMON = ["Apache-2.0", "CC0-1.0", "Unicode-3.0"]
+# Crates published without the text of their licence: it is in texts/, from the project's repository.
+MISSING = {"iced": "iced.txt"}
+# Crates with tables made from the files of Unicode, Inc., although their licence does not say so.
+UNICODE = r"cosmic-text|harfrust|swash|unicode-.*|regex-syntax"
+# Protocol descriptions that are not under the licence of their crate.
+LGPL = {"wayland-protocols-plasma", "wayland-protocols-misc"}
+# Fonts inside crates: file, what it is, licence.
+FONTS = {
+    "sctk-adwaita": ("Cantarell-Regular.ttf", "Cantarell 0.05, unchanged, for the title of the window where the desktop draws none",
+        "Copyright (c) 2009-2011, Understanding Limited (dave@understandinglimited.com)\n"
+        "Copyright (c) 2010-2011, Jakub Steiner (jimmac@gmail.com)\nSIL Open Font License 1.1"),
+    "iced_graphics": ("Iced-Icons.ttf", "Iced-Icons, six signs and the logo of iced",
+        "Copyright (C) 2020 by original authors @ fontello.com\n"
+        "The signs are those of Font Awesome by Dave Gandy, SIL Open Font License 1.1; the logo belongs to iced (MIT)"),
+}
+FONTS_UNUSED = {("iced_graphics", "FiraSans-Regular.ttf")}  # behind a feature that is off
+
+
+def fail(why):
+    sys.exit(f"tools/licences/collect: {why}")
+
+
+def read(path):
+    with open(path, encoding="utf-8", errors="replace") as f:
+        return f.read().replace("\r\n", "\n")
+
+
+def text(name):
+    return read(os.path.join(HERE, "texts", name))
+
+
+def choose(expression, crate):
+    """The licences that are taken from an SPDX expression."""
+    words = re.findall(r"\(|\)|[^\s()]+", expression.replace("/", " OR "))
+    rank = list(FITS)
+
+    def either():
+        ways = [both()]
+        while words and words[0] == "OR":
+            words.pop(0)
+            ways.append(both())
+        ways = [w for w in ways if w is not None]
+        return min(ways, key=lambda w: (len(w), max(map(rank.index, w)))) if ways else None
+
+    def both():
+        a = one()
+        while words and words[0] == "AND":
+            words.pop(0)
+            b = one()
+            a = None if a is None or b is None else a | b
+        return a
+
+    def one():
+        w = words.pop(0)
+        if w == "(":
+            a = either()
+            words.pop(0)
+            return a
+        if words and words[0] == "WITH":
+            del words[:2]
+            return None  # always offered beside the plain one so far
+        return {w} if w in FITS else None
+
+    taken = either()
+    if not taken or words:
+        fail(f"{crate}: '{expression}' is not known to fit; look at it, then add it to FITS")
+    return taken
+
+
+def crates():
+    """What is linked into the program and what only builds it: {(name, version): package}, twice."""
+    linked, building = {}, {}
+    for target in TARGETS:
+        meta = json.loads(subprocess.run(
+            ["cargo", "metadata", "--locked", "--format-version", "1", "--filter-platform", target],
+            cwd=ROOT, check=True, stdout=subprocess.PIPE).stdout)
+        package = {p["id"]: p for p in meta["packages"]}
+        needs = {n["id"]: n["deps"] for n in meta["resolve"]["nodes"]}
+        todo = [(i, True) for i, p in package.items() if p["name"] == "hypatia"]
+        seen = set()
+        while todo:
+            i, inside = todo.pop()
+            if (i, inside) in seen:
+                continue
+            seen.add((i, inside))
+            p = package[i]
+            if p["name"] != "hypatia" and not p["name"].startswith("hypatia-"):
+                (linked if inside else building)[p["name"], p["version"]] = p
+            for d in needs[i]:
+                macro = any("proc-macro" in t["kind"] for t in package[d["pkg"]]["targets"])
+                for kind in d["dep_kinds"]:
+                    if kind["kind"] != "dev":
+                        todo.append((d["pkg"], inside and kind["kind"] is None and not macro))
+    return linked, {k: p for k, p in building.items() if k not in linked}
+
+
+def files(folder, pattern):
+    """Files of a crate whose name fits, but not those of its tests, examples and tools."""
+    found = []
+    for at, dirs, names in os.walk(folder):
+        dirs[:] = sorted(d for d in dirs if d not in
+            ("tests", "examples", "benches", "samples", "sample", "target", "autotests", "android", "windows"))
+        found += [os.path.join(at, n) for n in sorted(names) if re.fullmatch(pattern, n, re.I)]
+    return found
+
+
+COPYRIGHT = re.compile(r"\W*(Copyright|Authors: |©|SPDX-FileCopyrightText|\(c\) ?\d)", re.I)
+
+
+def split(t):
+    """The lines at the top that name the authors, and the rest."""
+    lines, names, title = t.strip("\n").split("\n"), [], []
+    while lines:
+        if COPYRIGHT.match(lines[0]):
+            names.append(lines[0].strip(" *#/\t"))
+        elif lines[0].strip() and not re.fullmatch(r"[\W\d]*(the )?(mit|bsd|zlib|isc)\b.{0,30}", lines[0].strip(), re.I):
+            break
+        elif lines[0].strip():
+            title.append(lines[0])
+        del lines[0]
+    return names, "\n".join(title + [""] * bool(title) + lines).strip("\n")
+
+
+class Notices:
+    """Texts that say the same are given once, with everybody they are from."""
+    def __init__(self):
+        self.by = {}
+
+    def add(self, who, t):
+        names, body = split(t)
+        key = re.sub(r"[^a-z0-9]", "", re.sub(r"^.{0,40}\n\n", "", body).lower())
+        for_text = self.by.setdefault(key, (body, {}))[1]
+        have = for_text.setdefault(tuple(names), [])
+        if who not in have:
+            have.append(who)
+
+    def write(self, out):
+        for body, authors in sorted(self.by.values(), key=lambda v: (-len(v[1]), hashlib.sha256(v[0].encode()).digest())):
+            out.append("-" * 100)
+            for names, who in sorted(authors.items(), key=lambda a: a[1]):
+                out.append(", ".join(who) + ":")
+                out += [f"    {n}" for n in names]
+            out += ["", body, ""]
+
+
+def protocols(folder):
+    """The notices in descriptions of Wayland protocols, from which code is made."""
+    for path in files(folder, r".*\.xml"):
+        m = re.search(r"<copyright>(.*?)</copyright>", read(path), re.S)
+        if m:
+            t = re.sub(r"<!\[CDATA\[|\]\]>", "", m[1])
+            t = "\n".join(l.strip() for l in (t if t != m[1] else html.unescape(t)).strip().split("\n"))
+            # Where only the name of the licence is given, its text is beside it.
+            spdx = re.search(r"SPDX-License-Identifier: (\S+)", t)
+            if spdx and "LGPL" not in spdx[1]:
+                beside = files(folder, re.escape(spdx[1]) + r"\.txt")
+                if not beside:
+                    fail(f"{path}: no text for {spdx[1]}")
+                t = t.replace(spdx[0], "") + "\n" + split(read(beside[0]))[1]
+            yield os.path.basename(path), t
+
+
+def main():
+    linked, building = crates()
+    for (name, version), p in building.items():
+        choose(p["license"] or "", f"{name} {version}")
+
+    notices, foreign, table, unicode = Notices(), Notices(), [], []
+    fonts = []
+    for (name, version), p in sorted(linked.items()):
+        who, folder = f"{name} {version}", os.path.dirname(p["manifest_path"])
+        taken = choose(p["license"] or "", who)
+        table.append((who, " AND ".join(sorted(taken)), p["repository"] or p["homepage"] or f"https://crates.io/crates/{name}"))
+        if re.fullmatch(UNICODE, name):
+            unicode.append(name)
+        own = [read(f) for f in files(folder, r"(licen[cs]e|copying|unlicense).*") if not f.endswith((".rs", ".xml"))]
+        if not own:
+            own = [text(t) for start, t in MISSING.items() if name == start or name.startswith(start + "_")]
+        for licence in sorted(taken - set(COMMON)):
+            fitting = [t for t in own if FITS[licence].lower() in re.sub(r"\s+", " ", t.replace("’", "'").replace("‘", "'")).lower()]
+            if not fitting:
+                fail(f"{who}: no text for {licence} in the crate; put it into tools/licences/texts and MISSING")
+            for t in fitting:
+                if p["authors"] and not re.search(r"copyright.*\d{4}|©|\(c\)", t, re.I):  # it names nobody
+                    t = "Authors: " + ", ".join(re.sub(r" *<.*?>", "", a) for a in p["authors"]) + "\n\n" + t
+                notices.add(who, t)
+        # Parts from elsewhere inside a crate, and what Apache-2.0 calls NOTICE.
+        for f in files(folder, r"(notice|third|patents).*|.+[-_]licen[cs]e") + files(os.path.join(folder, "src"), r"licen[cs]e|copying"):
+            if f.endswith(".rs") or "fonts" in f:
+                continue
+            t, at = read(f), f"{who} ({os.path.relpath(f, folder)})"
+            if FITS["Apache-2.0"] not in t:
+                notices.add(at, t)
+        for file, t in protocols(folder):
+            if "LGPL" in t and name not in LGPL:
+                fail(f"{who}: {file} is under the LGPL")
+            foreign.add(f"{name}: {file}", t)
+        for f in files(os.path.join(folder), r".*\.(ttf|otf|ttc|woff2?)"):
+            file = os.path.basename(f)
+            if name in FONTS and FONTS[name][0] == file:
+                fonts.append((FONTS[name][1], f"in {name}", FONTS[name][2]))
+            elif (name, file) not in FONTS_UNUSED and re.search(
+                    r"include_bytes!\([^)]*" + re.escape(file), "".join(map(read, files(os.path.join(folder, "src"), r".*\.rs")))):
+                fail(f"{who}: the font {file} is not in FONTS")
+    if len(fonts) != len(FONTS):
+        fail("a font in FONTS is gone")
+
+    out = ["Hypatia: what others made of it", "=" * 31, "",
+        "The program contains, besides its own code, the libraries, fonts and protocol descriptions below. Their",
+        "authors allow this and ask for these notices. A copy of this file goes with every copy of the program.",
+        "Written by tools/licences/collect; docs/LICENCES.md tells more.", "",
+        "1. Fonts", "2. Libraries", "3. Descriptions of Wayland protocols", "4. Notices of the libraries", "5. Whole licences", "",
+        "", "1. FONTS", "=" * 100, "",
+        "DejaVu Math TeX Gyre 1.054 (formulas), unchanged. Its notices:", "", read(os.path.join(ROOT, "assets/fonts/LICENSE-DejaVu")).strip(), "",
+        "-" * 100, "Noto Sans 2.015 (texts), unchanged. The licence is that of the next fonts, too:", "",
+        read(os.path.join(ROOT, "assets/fonts/LICENSE-Noto")).strip(), ""]
+    for what, where, licence in fonts:
+        out += ["-" * 100, f"{what} ({where})", licence, ""]
+    out += ["-" * 100, "Letter widths for texts (numbers only, not the font; layout/src/tahoma.rs in Hypatia's sources)",
+        "Read from the Tahoma of Wine (https://www.winehq.org):",
+        "(C) 2004 Larry Snyder, Based on Bitstream Vera Sans (C) Bitstream Inc.", "LGPL-2.1-or-later (at the end)", ""]
+    out += ["", "2. LIBRARIES", "=" * 100, "",
+        "Where a library leaves the choice between licences, the one named here is taken. The sources are at the", 
+        "addresses and at https://crates.io.", ""]
+    wide = [max(len(r[c]) for r in table) for c in (0, 1)]
+    out += [f"{a:{wide[0]}}  {b:{wide[1]}}  {c}" for a, b, c in table]
+    out += [f"{'smithay-clipboard':{wide[0]}}  is changed for Hypatia: vendor/smithay-clipboard in its sources", "",
+        "The standard library of Rust: Apache-2.0, The Rust Project Developers (https://thanks.rust-lang.org), with parts",
+        "of others; their notices are in COPYRIGHT-library.html of every Rust release (https://github.com/rust-lang/rust).", "",
+        "Tables in these libraries and in Rust's are made from the files of Unicode, Inc. (licence: Unicode-3.0):",
+        "  " + ", ".join(sorted(set(unicode))), "",
+        "", "3. DESCRIPTIONS OF WAYLAND PROTOCOLS", "=" * 100, "",
+        "The libraries wayland-* contain code made from these descriptions. Those with LGPL-2.1-or-later are from KDE:",
+        "https://invent.kde.org/libraries/plasma-wayland-protocols. The licence is at the end; with Hypatia's sources",
+        "everybody can change them and build the program again.", ""]
+    foreign.write(out)
+    out += ["", "4. NOTICES OF THE LIBRARIES", "=" * 100, ""]
+    notices.write(out)
+    out += ["", "5. WHOLE LICENCES", "=" * 100, ""]
+    for name in COMMON + ["LGPL-2.1"]:
+        out += ["-" * 100, name, "", text(name + ".txt").strip(), ""]
+    result = "\n".join(l.rstrip() for l in "\n".join(out).split("\n")) + "\n"
+
+    if "--check" in sys.argv[1:]:
+        if not os.path.exists(OUT) or read(OUT) != result:
+            fail("THIRD-PARTY-LICENSES.txt is not up to date: run tools/licences/collect")
+    else:
+        with open(OUT, "w", encoding="utf-8") as f:
+            f.write(result)
+    count = {}
+    for _, licence, _ in table:
+        count[licence] = count.get(licence, 0) + 1
+    print(f"{len(table)} crates in the program, {len(building)} more to build it; taken:",
+        ", ".join(f"{n} {l}" for l, n in sorted(count.items(), key=lambda c: -c[1])))
+
+
+main()

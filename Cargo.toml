@@ -1,0 +1,45 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+exclude = ["vendor"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "GPL-3.0-only"
+
+[workspace.dependencies]
+hypatia-clipboard = { path = "crates/clipboard" }
+hypatia-cas = { path = "crates/cas" }
+hypatia-edit = { path = "crates/edit" }
+hypatia-eval = { path = "crates/eval" }
+hypatia-keymap = { path = "crates/keymap" }
+hypatia-layout = { path = "crates/layout" }
+hypatia-mcdx = { path = "crates/mcdx" }
+hypatia-model = { path = "crates/model" }
+hypatia-render = { path = "crates/render" }
+hypatia-stats = { path = "crates/stats" }
+
+# With pictures and dropped files, see there.
+[patch.crates-io]
+smithay-clipboard = { path = "vendor/smithay-clipboard" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = "warn"
+
+# Cumulative sums are too slow unoptimised.
+[profile.dev.package.hypatia-stats]
+opt-level = 2
+
+[profile.dev.package.tiny-skia]
+opt-level = 2
+# It asserts that no path is without width; it draws them all the same.
+debug-assertions = false
+
+[profile.dev.package.hypatia-render]
+opt-level = 2

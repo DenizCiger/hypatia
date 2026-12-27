@@ -1,0 +1,31 @@
+[package]
+name = "hypatia"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# The day a file was saved, in local time.
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+hypatia-cas.workspace = true
+hypatia-clipboard.workspace = true
+hypatia-edit.workspace = true
+hypatia-eval.workspace = true
+hypatia-keymap.workspace = true
+hypatia-layout.workspace = true
+hypatia-mcdx.workspace = true
+hypatia-model.workspace = true
+hypatia-render.workspace = true
+# The file dialog: the desktop's own (portal), else zenity.
+rfd = { version = "0.17", default-features = false, features = ["xdg-portal"] }
+iced = { version = "0.14", features = ["canvas", "image", "advanced", "smol"] }
+
+[dev-dependencies]
+roxmltree = "0.21"
+zip = { version = "9", default-features = false, features = ["deflate"] }

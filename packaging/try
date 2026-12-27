@@ -1,0 +1,13 @@
+#!/bin/sh
+# packaging/try   Whether the installed program works, without a window: `=`, `→` with FriCAS, a picture and a PDF.
+set -eu
+cd "$(dirname "$0")/.."
+to=$(mktemp -d); trap 'rm -rf "$to"' EXIT
+for sheet in kanal kaffee; do
+  hypatia --png "$to/$sheet.png" "examples/$sheet.mcdx" 2>"$to/errors"
+  # Every formula in it has a result.
+  if [ -s "$to/errors" ]; then cat "$to/errors"; exit 1; fi
+  hypatia --pdf "$to/$sheet.pdf" "examples/$sheet.mcdx"
+  [ "$(head -c 4 "$to/$sheet.pdf")" = %PDF ]
+done
+echo "$(command -v hypatia) works"
