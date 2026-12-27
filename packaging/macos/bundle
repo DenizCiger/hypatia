@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# packaging/macos/bundle   What people download for this kind of Mac, in dist/: a .dmg with Hypatia, FriCAS and the
+#                          examples. After: cargo build --release --locked -p hypatia
+# packaging/macos/bundle fricas DIR   Only FriCAS, into DIR. For the tests: HYPATIA_FRICAS=DIR
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+fricas=1.4.0
+case $(uname -m) in
+  arm64) kind=arm64 name=Apple system=14.0
+    sum=6ade858978871249d9b5cfc9601511eb562dfea19909d95806d2be0d50e3b68e ;;
+  *) kind=x86-64 name=Intel system=15.0
+    sum=8d0e53ef57b059ed55d6c048bfe1a01b9f48722c6687e303dc3996b6759dc3ad ;;
+esac
+
+# What Hypatia needs of the official build: neither its sources nor its help.
+get_fricas() {
+  local t lib; t=$(mktemp -d)
+  curl -sSfL --retry 3 -o "$t/f.dmg" "https://github.com/fricas/fricas-nightly-builds/releases/download/nightly/fricas-$fricas-macOS-$kind-unsigned.dmg"
+  echo "$sum  $t/f.dmg" | shasum -a 256 -c - >/dev/null
+  hdiutil attach -quiet -nobrowse -readonly -mountpoint "$t/m" "$t/f.dmg"
+  lib=$(echo "$t"/m/FriCAS.app/Contents/Resources/usr/local/lib/fricas/target/*)
+  mkdir -p "$1/bin" "$1/lib"
+  cp "$lib/bin/FRICASsys" "$1/bin/"
+  cp -R "$lib/algebra" "$1/"
+  cp "$lib"/lib/{libspad.so,gmp_wrap.so,libgmp.10.dylib,copyright} "$1/lib/"
+  hdiutil detach -quiet "$t/m"
+  rm -rf "$t"
+  chmod -R u+w "$1"
+  # It looks for GMP where Homebrew has it. Here it is beside it.
+  local gmp; gmp=$(otool -L "$1/lib/gmp_wrap.so" | awk '/libgmp/{print $1}')
+  install_name_tool -change "$gmp" @loader_path/libgmp.10.dylib "$1/lib/gmp_wrap.so" 2>/dev/null
+  codesign --force -s - "$1/lib/gmp_wrap.so" 2>/dev/null
+}
+if [ "${1:-}" = fricas ]; then get_fricas "$2"; exit; fi
+
+version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+rm -rf dist; mkdir -p dist/Hypatia/Beispiele
+app=dist/Hypatia/Hypatia.app
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+cp target/release/hypatia "$app/Contents/MacOS/Hypatia"
+sed -e "s/@VERSION@/$version/" -e "s/@SYSTEM@/$system/" packaging/macos/Info.plist > "$app/Contents/Info.plist"
+cp packaging/macos/hypatia.icns THIRD-PARTY-LICENSES.txt packaging/BUNDLED.txt "$app/Contents/Resources/"
+cp LICENSE "$app/Contents/Resources/LICENSE.txt"
+get_fricas "$app/Contents/Resources/fricas"
+# Signed by nobody, but whole: else macOS says that it is damaged, and there is no way to open it.
+codesign --force -s - "$app"
+codesign --verify --strict "$app"
+cp examples/*.mcdx dist/Hypatia/Beispiele/
+cp packaging/macos/LIESMICH.txt dist/Hypatia/
+ln -s /Applications dist/Hypatia/Programme
+dmg="dist/Hypatia-$version-Mac-$name.dmg"
+# Now and then it says that something is busy.
+for i in 1 2 3; do
+  hdiutil create -quiet -volname Hypatia -srcfolder dist/Hypatia -ov "$dmg" && break
+  [ $i = 3 ] && exit 1; sleep 5
+done
+ls -l dist

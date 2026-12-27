@@ -18,6 +18,9 @@ x11rb = { version = "0.13", features = ["xkb"] }
 # The one iced uses, too.
 clipboard-win = { version = "5.4", features = ["std"] }
 
+[target.'cfg(target_os = "macos")'.dependencies]
+clipboard-rs = { version = "0.3", default-features = false }
+
 [target.'cfg(target_os = "linux")'.dev-dependencies]
 # The compositor of tests/wayland.rs.
 wayland-server = "0.31"

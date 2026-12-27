@@ -358,6 +358,9 @@ bit_field 0.10.4                             Apache-2.0                  https:/
 bitflags 1.3.2                               Apache-2.0                  https://github.com/bitflags/bitflags
 bitflags 2.13.2                              Apache-2.0                  https://github.com/bitflags/bitflags
 bitstream-io 4.10.0                          Apache-2.0                  https://github.com/tuffy/bitstream-io
+block 0.1.6                                  MIT                         http://github.com/SSheldon/rust-block
+block2 0.5.1                                 MIT                         https://github.com/madsmtm/objc2
+block2 0.6.2                                 MIT                         https://github.com/madsmtm/objc2
 blocking 1.7.0                               Apache-2.0                  https://github.com/smol-rs/blocking
 bumpalo 3.20.4                               Apache-2.0                  https://github.com/fitzgen/bumpalo
 bytemuck 1.25.2                              Apache-2.0                  https://github.com/Lokathor/bytemuck
@@ -369,13 +372,21 @@ calloop-wayland-source 0.3.0                 MIT                         https:/
 calloop-wayland-source 0.4.1                 MIT                         https://github.com/smithay/calloop-wayland-source
 cfg-if 1.0.5                                 Apache-2.0                  https://github.com/rust-lang/cfg-if
 chrono 0.4.45                                Apache-2.0                  https://github.com/chronotope/chrono
+clipboard-rs 0.3.6                           MIT                         https://github.com/ChurchTao/clipboard-rs
 clipboard-win 5.4.3                          BSL-1.0                     https://github.com/DoumanAsh/clipboard-win
+clipboard_macos 0.1.1                        Apache-2.0                  https://github.com/hecrj/window_clipboard
 clipboard_wayland 0.2.2                      Apache-2.0                  https://github.com/hecrj/window_clipboard
 clipboard_x11 0.4.3                          MIT                         https://github.com/hecrj/window_clipboard
 codespan-reporting 0.12.0                    Apache-2.0                  https://github.com/brendanzab/codespan
 color_quant 1.1.0                            MIT                         https://github.com/image-rs/color_quant.git
 concurrent-queue 2.5.0                       Apache-2.0                  https://github.com/smol-rs/concurrent-queue
 constant_time_eq 0.6.2                       Apache-2.0                  https://codeberg.org/cesarb/constant_time_eq
+core-foundation 0.10.1                       Apache-2.0                  https://github.com/servo/core-foundation-rs
+core-foundation 0.9.4                        Apache-2.0                  https://github.com/servo/core-foundation-rs
+core-foundation-sys 0.8.7                    Apache-2.0                  https://github.com/servo/core-foundation-rs
+core-graphics 0.23.2                         Apache-2.0                  https://github.com/servo/core-foundation-rs
+core-graphics-types 0.1.3                    Apache-2.0                  https://github.com/servo/core-foundation-rs
+core-graphics-types 0.2.0                    Apache-2.0                  https://github.com/servo/core-foundation-rs
 core_maths 0.1.1                             MIT                         https://github.com/robertbastian/core_maths
 cosmic-text 0.15.0                           Apache-2.0                  https://github.com/pop-os/cosmic-text
 crc32fast 1.5.6                              Apache-2.0                  https://github.com/srijs/rust-crc32fast
@@ -385,6 +396,8 @@ crossbeam-utils 0.8.23                       Apache-2.0                  https:/
 cryoglyph 0.1.0                              Apache-2.0                  https://github.com/iced-rs/cryoglyph
 ctor 0.10.1                                  Apache-2.0                  https://github.com/mmastrac/rust-ctor
 cursor-icon 1.2.0                            Apache-2.0                  https://github.com/rust-windowing/cursor-icon
+dispatch 0.2.0                               MIT                         http://github.com/SSheldon/rust-dispatch
+dispatch2 0.3.1                              Apache-2.0                  https://github.com/madsmtm/objc2
 dlib 0.5.3                                   MIT                         https://github.com/elinorbgr/dlib
 downcast-rs 1.2.1                            Apache-2.0                  https://github.com/marcianx/downcast-rs
 dpi 0.1.2                                    Apache-2.0 AND MIT          https://github.com/rust-windowing/winit
@@ -412,6 +425,8 @@ font-types 0.10.1                            Apache-2.0                  https:/
 font-types 0.12.7                            Apache-2.0                  https://github.com/googlefonts/fontations
 fontconfig-parser 0.5.8                      MIT                         https://github.com/Riey/fontconfig-parser
 fontdb 0.23.0                                MIT                         https://github.com/RazrFalcon/fontdb
+foreign-types 0.5.0                          Apache-2.0                  https://github.com/sfackler/foreign-types
+foreign-types-shared 0.3.1                   Apache-2.0                  https://github.com/sfackler/foreign-types
 futures 0.3.34                               Apache-2.0                  https://github.com/rust-lang/futures-rs
 futures-channel 0.3.34                       Apache-2.0                  https://github.com/rust-lang/futures-rs
 futures-core 0.3.34                          Apache-2.0                  https://github.com/rust-lang/futures-rs
@@ -479,9 +494,11 @@ lyon_algorithms 1.0.22                       Apache-2.0                  https:/
 lyon_geom 1.0.20                             Apache-2.0                  https://github.com/nical/lyon
 lyon_path 1.0.19                             Apache-2.0                  https://github.com/nical/lyon
 lyon_tessellation 1.0.23                     Apache-2.0                  https://github.com/nical/lyon
+malloc_buf 0.0.6                             MIT                         https://github.com/SSheldon/malloc_buf
 maybe-rayon 0.1.1                            MIT                         https://github.com/shssoichiro/maybe-rayon
 memchr 2.8.3                                 MIT                         https://github.com/BurntSushi/memchr
 memmap2 0.9.12                               Apache-2.0                  https://github.com/RazrFalcon/memmap2-rs
+metal 0.32.0                                 Apache-2.0                  https://github.com/gfx-rs/metal-rs
 miniz_oxide 0.8.9                            Apache-2.0                  https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide
 miniz_oxide 0.9.1                            Apache-2.0                  https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide
 moxcms 0.8.1                                 Apache-2.0                  https://github.com/awxkee/moxcms.git
@@ -490,12 +507,35 @@ mundy 0.2.3                                  Apache-2.0                  https:/
 mutate_once 0.1.2                            BSD-2-Clause                https://github.com/kamadak/mutate_once-rs
 naga 27.0.3                                  Apache-2.0                  https://github.com/gfx-rs/wgpu
 new_debug_unreachable 1.0.6                  MIT                         https://github.com/mbrubeck/rust-debug-unreachable
+nix 0.32.0                                   MIT                         https://github.com/nix-rust/nix
 no_std_io2 0.9.4                             Apache-2.0                  https://github.com/wcampbell0x2a/no-std-io2
 nom 8.0.0                                    MIT                         https://github.com/rust-bakery/nom
 num-bigint 0.4.8                             Apache-2.0                  https://github.com/rust-num/num-bigint
 num-integer 0.1.47                           Apache-2.0                  https://github.com/rust-num/num-integer
 num-rational 0.4.2                           Apache-2.0                  https://github.com/rust-num/num-rational
 num-traits 0.2.19                            Apache-2.0                  https://github.com/rust-num/num-traits
+objc 0.2.7                                   MIT                         http://github.com/SSheldon/rust-objc
+objc-sys 0.3.5                               MIT                         https://github.com/madsmtm/objc2
+objc2 0.5.3                                  MIT                         https://github.com/madsmtm/objc2
+objc2 0.6.5                                  MIT                         https://github.com/madsmtm/objc2
+objc2-app-kit 0.2.2                          MIT                         https://github.com/madsmtm/objc2
+objc2-app-kit 0.3.2                          Apache-2.0                  https://github.com/madsmtm/objc2
+objc2-cloud-kit 0.3.2                        Apache-2.0                  https://github.com/madsmtm/objc2
+objc2-core-data 0.2.2                        MIT                         https://github.com/madsmtm/objc2
+objc2-core-data 0.3.2                        Apache-2.0                  https://github.com/madsmtm/objc2
+objc2-core-foundation 0.3.2                  Apache-2.0                  https://github.com/madsmtm/objc2
+objc2-core-graphics 0.3.2                    Apache-2.0                  https://github.com/madsmtm/objc2
+objc2-core-image 0.2.2                       MIT                         https://github.com/madsmtm/objc2
+objc2-core-image 0.3.2                       Apache-2.0                  https://github.com/madsmtm/objc2
+objc2-core-text 0.3.2                        Apache-2.0                  https://github.com/madsmtm/objc2
+objc2-core-video 0.3.2                       Apache-2.0                  https://github.com/madsmtm/objc2
+objc2-encode 4.1.0                           MIT                         https://github.com/madsmtm/objc2
+objc2-foundation 0.2.2                       MIT                         https://github.com/madsmtm/objc2
+objc2-foundation 0.3.2                       MIT                         https://github.com/madsmtm/objc2
+objc2-io-surface 0.3.2                       Apache-2.0                  https://github.com/madsmtm/objc2
+objc2-metal 0.2.2                            MIT                         https://github.com/madsmtm/objc2
+objc2-quartz-core 0.2.2                      MIT                         https://github.com/madsmtm/objc2
+objc2-quartz-core 0.3.2                      Apache-2.0                  https://github.com/madsmtm/objc2
 once_cell 1.21.4                             Apache-2.0                  https://github.com/matklad/once_cell
 open 5.4.5                                   MIT                         https://github.com/Byron/open-rs
 ordered-float 5.4.0                          MIT                         https://github.com/reem/rust-ordered-float
@@ -600,6 +640,7 @@ web-time 1.1.0                               Apache-2.0                  https:/
 weezl 0.1.12                                 Apache-2.0                  https://github.com/image-rs/weezl
 wgpu 27.0.1                                  Apache-2.0                  https://github.com/gfx-rs/wgpu
 wgpu-core 27.0.3                             Apache-2.0                  https://github.com/gfx-rs/wgpu
+wgpu-core-deps-apple 27.0.0                  Apache-2.0                  https://github.com/gfx-rs/wgpu
 wgpu-core-deps-windows-linux-android 27.0.0  Apache-2.0                  https://github.com/gfx-rs/wgpu
 wgpu-hal 27.0.4                              Apache-2.0                  https://github.com/gfx-rs/wgpu
 wgpu-types 27.0.1                            Apache-2.0                  https://github.com/gfx-rs/wgpu
@@ -622,6 +663,7 @@ windows-sys 0.52.0                           Apache-2.0                  https:/
 windows-sys 0.61.2                           Apache-2.0                  https://github.com/microsoft/windows-rs
 windows-targets 0.52.6                       Apache-2.0                  https://github.com/microsoft/windows-rs
 windows-threading 0.2.1                      Apache-2.0                  https://github.com/microsoft/windows-rs
+windows-win 3.0.0                            BSL-1.0                     https://github.com/DoumanAsh/windows-win-rs
 windows_x86_64_msvc 0.52.6                   Apache-2.0                  https://github.com/microsoft/windows-rs
 winit 0.30.13                                Apache-2.0                  https://github.com/rust-windowing/winit
 winnow 1.0.5                                 MIT                         https://github.com/winnow-rs/winnow
@@ -1062,6 +1104,10 @@ aligned-vec 0.6.4:
     Copyright (c) 2022 sarah
 av-scenechange 0.14.1:
     Copyright (c) 2019 Multimedia and Rust
+block 0.1.6, dispatch 0.2.0, malloc_buf 0.0.6:
+    Copyright (c) 2020 Steven Sheldon
+block2 0.5.1, block2 0.6.2, objc-sys 0.3.5, objc2 0.5.3, objc2 0.6.5, objc2-app-kit 0.2.2, objc2-core-data 0.2.2, objc2-core-image 0.2.2, objc2-encode 4.1.0, objc2-foundation 0.2.2, objc2-foundation 0.3.2, objc2-metal 0.2.2, objc2-quartz-core 0.2.2:
+    Copyright 2026 Mads Marquart
 byteorder-lite 0.1.0, memchr 2.8.3, termcolor 1.4.1:
     Copyright (c) 2015 Andrew Gallant
 bytes 1.12.2:
@@ -1070,6 +1116,8 @@ calloop 0.13.0, calloop 0.14.5, smithay-client-toolkit 0.19.2, smithay-client-to
     Copyright (c) 2018 Victor Berger
 calloop-wayland-source 0.3.0, calloop-wayland-source 0.4.1, wayland-csd-frame 0.3.0, xkbcommon-dl 0.4.2:
     Copyright (c) 2023 Kirill Chibisov
+clipboard-rs 0.3.6:
+    Copyright (c) 2024 桃树夭
 clipboard_x11 0.4.3:
     Copyright (c) 2019 quininer@live.com, Héctor Ramón, window_clipboard_x11 contributors
 color_quant 1.1.0:
@@ -1105,8 +1153,12 @@ maybe-rayon 0.1.1:
     Copyright (c) 2021 Joshua Holmer
 new_debug_unreachable 1.0.6, ordered-float 5.4.0:
     Copyright (c) 2015 Jonathan Reem
+nix 0.32.0:
+    Copyright (c) 2015 Carl Lerche + nix-rust Authors
 nom 8.0.0:
     Copyright (c) 2014-2019 Geoffroy Couprie
+objc 0.2.7:
+    Copyright (c) Steven Sheldon
 rfd 0.17.2, rfd 0.17.2 (src/backend/xdg_desktop_portal/window_identifier/LICENSE):
     Copyright (c) 2020 Bilal Elmoussaoui
 rfd 0.17.2, sctk-adwaita 0.10.1:

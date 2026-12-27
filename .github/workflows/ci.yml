@@ -112,3 +112,45 @@ jobs:
             dist/*.zip
             dist/*.exe
             ${{ runner.temp }}/Jürgen M/*.png
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        # The first has a chip of Apple's.
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: packaging/macos/bundle fricas "$RUNNER_TEMP/Jürgen M/f"
+      - run: HYPATIA_FRICAS="$RUNNER_TEMP/Jürgen M/f" cargo test --workspace --locked --no-fail-fast
+
+  macos-package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --release --locked -p hypatia
+      - run: packaging/macos/bundle
+      # As a user has it: out of the .dmg, and without the libraries of Homebrew.
+      - run: |
+          hdiutil attach -quiet -nobrowse -mountpoint "$RUNNER_TEMP/m" dist/*.dmg
+          mkdir -p "$RUNNER_TEMP/Jürgen M" && cd "$RUNNER_TEMP/Jürgen M"
+          cp -R "$RUNNER_TEMP/m/Hypatia.app" .
+          sudo mv "$(brew --prefix)/opt/gmp" "$RUNNER_TEMP/gmp" || true
+          for sheet in kanal kaffee; do
+            ./Hypatia.app/Contents/MacOS/Hypatia --png "$sheet.png" "$RUNNER_TEMP/m/Beispiele/$sheet.mcdx" 2>errors
+            if [ -s errors ]; then cat errors; exit 1; fi
+            ./Hypatia.app/Contents/MacOS/Hypatia --pdf "$sheet.pdf" "$RUNNER_TEMP/m/Beispiele/$sheet.mcdx"
+          done
+          ls -l
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hypatia-${{ matrix.os }}
+          path: |
+            dist/*.dmg
+            ${{ runner.temp }}/Jürgen M/*.png

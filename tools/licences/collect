@@ -10,7 +10,8 @@ import hashlib, html, json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(ROOT, "THIRD-PARTY-LICENSES.txt")
-TARGETS = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]
+TARGETS = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "x86_64-pc-windows-msvc",
+    "aarch64-apple-darwin", "x86_64-apple-darwin"]
 
 # These may be in a program under GPL-3.0 as well as in one under MIT. Where a crate leaves the choice, the
 # first of them is taken. With the words by which a text is known to be this licence.
@@ -28,7 +29,9 @@ FITS = {
 # One text for all crates under it, from texts/.
 COMMON = ["Apache-2.0", "BSL-1.0", "CC0-1.0", "Unicode-3.0"]
 # Crates published without the text of their licence: it is in texts/, from the project's repository.
-MISSING = {"iced": "iced.txt"}
+MISSING = {"iced": "iced.txt", "objc2": "objc2.txt", "objc-sys": "objc2.txt", "block2": "objc2.txt",
+    # Of the same author; two of them have the text nowhere and only say MIT.
+    "malloc_buf": "sheldon.txt", "block": "sheldon.txt", "dispatch": "sheldon.txt"}
 # Crates with tables made from the files of Unicode, Inc., although their licence does not say so.
 UNICODE = r"cosmic-text|harfrust|swash|unicode-.*|regex-syntax"
 # Protocol descriptions that are not under the licence of their crate.
@@ -204,7 +207,7 @@ def main():
             unicode.append(name)
         own = [read(f) for f in files(folder, r"(licen[cs]e|copying|unlicense).*") if not f.endswith((".rs", ".xml"))]
         if not own:
-            own = [text(t) for start, t in MISSING.items() if name == start or name.startswith(start + "_")]
+            own = [text(t) for start, t in MISSING.items() if name == start or name.startswith((start + "_", start + "-"))]
         for licence in sorted(taken - set(COMMON)):
             fitting = [t for t in own if FITS[licence].lower() in re.sub(r"\s+", " ", t.replace("’", "'").replace("‘", "'")).lower()]
             if not fitting:

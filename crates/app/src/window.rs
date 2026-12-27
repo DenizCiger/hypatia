@@ -613,7 +613,7 @@ pub fn run(file: Option<PathBuf>) -> iced::Result {
                     Event::Window(window::Event::FileDropped(path)) => Some(Msg::DroppedFile(path)),
                     Event::Window(window::Event::Unfocused) => Some(Msg::Left),
                     Event::Window(window::Event::CloseRequested) => Some(Msg::Close),
-                    Event::Keyboard(k) => Some(Msg::Key(k)),
+                    Event::Keyboard(k) => Some(Msg::Key(programs::as_elsewhere(k))),
                     _ => None,
                 }),
                 every(2000).map(|_| Msg::Tick),
@@ -2975,6 +2975,10 @@ impl App {
                     self.altgr = true;
                     return;
                 }
+                // Both Option keys type signs there.
+                if cfg!(target_os = "macos") && self.system.is_some() {
+                    self.altgr = modifiers.alt();
+                }
                 let other = modifiers.control() || modifiers.shift() || modifiers.logo();
                 self.alt_alone = key == Key::Named(Named::Alt) && !other;
                 if self.alt_alone {
@@ -3811,7 +3815,7 @@ impl canvas::Program<Msg> for App {
             state.at = Some(*position);
         }
         if let Event::Keyboard(keyboard::Event::ModifiersChanged(m)) = event {
-            state.mods = *m;
+            state.mods = programs::mods_as_elsewhere(*m);
         }
         match event {
             Event::Mouse(mouse::Event::WheelScrolled { delta }) => Some(

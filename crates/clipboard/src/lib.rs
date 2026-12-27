@@ -1,7 +1,7 @@
 //! The system's clipboard with any format, not only text, and files dropped on the window.
 //!
 //! Under Wayland this is the connection the window has (`vendor/smithay-clipboard`), under X11 one of its own; under
-//! Windows the system's functions. Reading waits for the other program, but not for long.
+//! Windows and macOS the system's functions. Reading waits for the other program, but not for long.
 
 use std::sync::Arc;
 
@@ -13,10 +13,10 @@ pub use linux::{Clipboard, Dropped, Keyboard, Names, files, on_drop};
 mod windows;
 #[cfg(windows)]
 pub use windows::Clipboard;
-#[cfg(not(any(target_os = "linux", windows)))]
-mod other;
-#[cfg(not(any(target_os = "linux", windows)))]
-pub use other::Clipboard;
+#[cfg(target_os = "macos")]
+mod mac;
+#[cfg(target_os = "macos")]
+pub use mac::Clipboard;
 
 /// Contents in several formats, each with its MIME type.
 pub type Contents = Vec<(String, Arc<[u8]>)>;

@@ -274,7 +274,7 @@ impl Widget<Msg, Theme, Renderer> for Guard<'_> {
         if !inside {
             return;
         }
-        let window = modifiers.control()
+        let window = modifiers.command()
             && matches!(key.as_ref(), Key::Character("s" | "S" | "f" | "F" | "p" | "P"));
         if window {
             return;

@@ -145,6 +145,12 @@ impl Keyboard {
 
     /// The same where the system says what was typed.
     pub fn typed(&mut self, evdev: u32, typed: Typed, m: Mods) -> Press {
+        self.typed_on(cfg!(target_os = "macos"), evdev, typed, m)
+    }
+
+    /// `alone`: the window tells an accent and the letter after it one by one (macOS), so they are put together
+    /// here, as far as the accent is where the Austrian keyboard has it.
+    fn typed_on(&mut self, alone: bool, evdev: u32, typed: Typed, m: Mods) -> Press {
         if m.ctrl && !m.altgr && !m.alt {
             self.pending = None;
             // An accent alone is told without its sign.
@@ -154,12 +160,22 @@ impl Keyboard {
         }
         match typed.text.map(|t| t.replace(char::is_control, "")).filter(|t| !t.is_empty()) {
             Some(t) => {
-                self.pending = None;
-                Press::Text(t)
+                let accent = self.pending.take().filter(|d| alone && *d != SOME_ACCENT);
+                let mut signs = t.chars();
+                Press::Text(match (accent, signs.next(), signs.next()) {
+                    (Some(d), Some(c), None) => combine(d, c),
+                    _ => t,
+                })
             }
             None if typed.shifted.is_none() => {
-                self.pending = Some(SOME_ACCENT);
-                Press::Dead(SOME_ACCENT)
+                let sign = self.sign(evdev, u32::from(m.shift)).filter(|s| s.dead && alone);
+                let d = sign.map_or(SOME_ACCENT, |s| s.c);
+                // Twice types the bare accent.
+                if self.pending.take() == Some(d) && d != SOME_ACCENT {
+                    return Press::Text(d.to_string());
+                }
+                self.pending = Some(d);
+                Press::Dead(d)
             }
             None => Press::Nothing,
         }
@@ -436,9 +452,18 @@ mod tests {
         // An accent has no sign: Strg+Umschalt+^ is the norm.
         assert_eq!(k.typed(41, key(None, Some('°'), None), shift), sc('^', true));
         assert_eq!(k.typed(12, key(Some('ß'), Some('\\'), Some("\\")), altgr), text("\\"));
-        assert_eq!(k.typed(41, key(None, None, None), NONE), Press::Dead(SOME_ACCENT));
+        assert_eq!(k.typed_on(false, 41, key(None, None, None), NONE), Press::Dead(SOME_ACCENT));
         assert!(k.waiting());
-        assert_eq!(k.typed(3, key(Some('2'), Some('2'), Some("^2")), NONE), text("^2"));
+        assert_eq!(k.typed_on(false, 3, key(Some('2'), Some('2'), Some("^2")), NONE), text("^2"));
+        assert!(!k.waiting());
+        // A Mac tells both one by one.
+        let accent = key(None, None, None);
+        assert_eq!(k.typed_on(true, 41, accent, NONE), Press::Dead('^'));
+        assert_eq!(k.typed_on(true, 3, key(Some('2'), Some('2'), Some("2")), NONE), text("^2"));
+        assert_eq!(k.typed_on(true, 13, accent, NONE), Press::Dead('´'));
+        assert_eq!(k.typed_on(true, 18, key(Some('e'), Some('e'), Some("e")), NONE), text("é"));
+        assert_eq!(k.typed_on(true, 41, accent, NONE), Press::Dead('^'));
+        assert_eq!(k.typed_on(true, 41, accent, NONE), text("^"));
         assert!(!k.waiting());
         assert_eq!(
             k.typed(14, key(Some('\u{8}'), Some('\u{8}'), Some("\u{8}")), NONE),

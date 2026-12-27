@@ -1,0 +1,29 @@
+Hypatia für den Mac
+===================
+
+Installieren: Hypatia in den Ordner "Programme" ziehen und dort öffnen.
+
+macOS lässt es beim ersten Mal nicht zu, weil Hypatia nicht bei Apple angemeldet ist (das kostet
+Geld). Der Quelltext ist öffentlich. So geht es trotzdem:
+
+    1. Hypatia öffnen und die Meldung mit "Fertig" schließen.
+    2. Systemeinstellungen > Datenschutz & Sicherheit, ganz unten: "Dennoch öffnen".
+
+Hilft das nicht, dann im Programm "Terminal" diese Zeile eingeben:
+
+    xattr -dr com.apple.quarantine /Applications/Hypatia.app
+
+Die Taste cmd ist das, was in der Anleitung Strg heißt, und die Wahltaste ist AltGr.
+Arbeitsblätter öffnet man mit cmd+O oder zieht sie in das Fenster.
+
+Im Ordner "Beispiele" sind Arbeitsblätter zum Anschauen. Eine erste Aufgabe, alle Tasten und
+was anders ist als in Mathcad:
+
+    https://github.com/DenizCiger/hypatia
+
+Etwas geht nicht? Dort unter "Issues" melden, mit der Version: Sie steht im Fenster, wenn die
+Maus auf der Meldung ganz unten bleibt.
+
+Hypatia ist freie Software unter der GPL 3 und kommt ohne Garantie. Der Text und das, was von
+anderen dabei ist, stehen in der App unter Contents/Resources: LICENSE.txt,
+THIRD-PARTY-LICENSES.txt und BUNDLED.txt.
