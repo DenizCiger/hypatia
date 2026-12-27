@@ -1,5 +1,9 @@
 name: ci
 on: [push, pull_request]
+# Only the newest state counts.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   check:
     runs-on: ubuntu-latest

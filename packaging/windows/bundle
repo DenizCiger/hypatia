@@ -13,7 +13,7 @@ get_fricas() {
   local t; t=$(mktemp -d)
   curl -sSfL --retry 3 -o "$t/f.zip" "https://github.com/fricas/fricas/releases/download/$fricas/fricas-$fricas-windows-x86-64.zip"
   echo "$sum  $t/f.zip" | sha256sum -c - >/dev/null
-  unzip -q "$t/f.zip" -d "$t"
+  7z x -bso0 -o"$t" "$t/f.zip"
   mkdir -p "$1/lib"
   mv "$t"/FriCAS-windows-x86-64/{bin,algebra} "$1/"
   mv "$t"/FriCAS-windows-x86-64/lib/{libspad.so,gmp_wrap.so,libgmp-10.dll,copyright} "$1/lib/"
