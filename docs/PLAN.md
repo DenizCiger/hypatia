@@ -81,8 +81,8 @@ Parts marked (maintainer) are done by the maintainer only. Nobody else creates, 
 - [x] (f) (2026-12-27) Publish: scan the tree for secrets; a new repository from a clean tree with **one commit**; first private, look through it as a stranger would, then public.
       In its settings switch on "Private vulnerability reporting" (Security), as SECURITY.md tells people to use it, and look whether both forms for issues show.
 - [ ] 13. Windows and Mac, for classmates: ready to download from the releases, with FriCAS in them, nothing else to install.
-  - [ ] (a) Windows: `.zip` and an installer. Tests, and the unpacked program in a folder with an umlaut, run on GitHub's machines.
-  - [ ] (b) Mac: a `.dmg` for each kind of processor.
+  - [x] (a) (2026-12-28) Windows: `.zip` and an installer. Tests, the unpacked program in a folder with an umlaut, and installing, opening a worksheet and uninstalling run on GitHub's machines.
+  - [x] (b) (2026-12-28) Mac: a `.dmg` for each kind of processor.
   - [ ] (c) (somebody with such a computer) Try by hand what no test does: the warning at the first start, the keys of a real keyboard, copy and paste with other programs, dropping files, the installer.
   - Open: a double click on an `.mcdx` on a Mac (the window library does not tell which file); Cmd+Q ends the program there without asking (the backup is there at the next start); a signature, which costs money.
 

@@ -74,6 +74,8 @@ jobs:
 
   # All tests with the FriCAS that comes with it, in a folder as it may be called.
   windows:
+    # In a private repository these machines cost money.
+    if: ${{ !github.event.repository.private }}
     runs-on: windows-latest
     defaults:
       run:
@@ -84,6 +86,8 @@ jobs:
       - run: HYPATIA_FRICAS="$RUNNER_TEMP/Jürgen M/f" cargo test --workspace --locked --no-fail-fast
 
   macos:
+    # In a private repository these machines cost money.
+    if: ${{ !github.event.repository.private }}
     strategy:
       fail-fast: false
       matrix:
@@ -97,4 +101,6 @@ jobs:
 
   # What people download, tried as they have it. The files are kept with the run.
   packages:
+    # In a private repository these machines cost money.
+    if: ${{ !github.event.repository.private }}
     uses: ./.github/workflows/packages.yml

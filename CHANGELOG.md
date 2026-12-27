@@ -5,7 +5,7 @@ Was für alle neu ist, die Hypatia verwenden. Die neueste Version steht zuerst; 
 Die Nummer folgt [Semantic Versioning](https://semver.org/lang/de/) vor 1.0: Der letzte Teil steigt, wenn Fehler behoben sind, der mittlere, wenn etwas Neues
 dazukommt. Welche Version du hast, sagt `hypatia --version`, und auch das Fenster, wenn die Maus auf der Meldung ganz unten bleibt.
 
-## 0.1.0 (Beta, noch nicht veröffentlicht)
+## 0.1.0 (Beta, 2026-12-28)
 Die erste öffentliche Version.
 
 - Formeln mit den Tasten des deutschen Mathcad Prime 11, überall auf dem Papier; Texte mit Formeln und Listen, Bilder, Kopf- und Fußzeilen
