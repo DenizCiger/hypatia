@@ -3,14 +3,14 @@
 pkgname=hypatia
 pkgver=0.1.0
 pkgrel=1
-pkgdesc='Math worksheet that handles like Mathcad Prime, reads and writes .mcdx'
+pkgdesc='Rechenblatt, das sich wie Mathcad Prime bedienen lässt; liest und schreibt .mcdx'
 url='https://github.com/DenizCiger/hypatia'
 arch=(x86_64)
 license=('GPL-3.0-only')
 depends=(fricas fontconfig glibc hicolor-icon-theme libgcc libxkbcommon xkeyboard-config zenity
   # Loaded when needed, for Wayland, X11 and the graphics card
   libglvnd libx11 libxcursor libxi libxkbcommon-x11 vulkan-icd-loader wayland)
-optdepends=('cups: printing (lp)' 'xdg-desktop-portal: the file dialog of the desktop')
+optdepends=('cups: Drucken (lp)' 'xdg-desktop-portal: der Dateidialog des Desktops')
 makedepends=(cargo)
 options=(!debug !lto)
 source=()

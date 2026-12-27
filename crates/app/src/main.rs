@@ -8,8 +8,8 @@ mod window;
 
 use std::path::PathBuf;
 
-const USAGE: &str = "hypatia [file.mcdx]\nhypatia --png out.png [scale] file.mcdx
-hypatia --pdf out.pdf file.mcdx\nhypatia --print file.mcdx\nhypatia --version";
+const USAGE: &str = "hypatia [Datei.mcdx]\nhypatia --png Bild.png [Faktor] Datei.mcdx
+hypatia --pdf Ausgabe.pdf Datei.mcdx\nhypatia --print Datei.mcdx\nhypatia --version";
 /// For the program's own words. The same as in the PKGBUILD and CHANGELOG.md, see the test below.
 pub const VERSION: &str = concat!("Hypatia ", env!("CARGO_PKG_VERSION"));
 
@@ -42,10 +42,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let s = sheet::Sheet::open(file.as_ref())?;
             for p in &s.parts {
                 if let Some(e) = &p.error {
-                    eprintln!("error at ({:.0}, {:.0}): {e}", p.x, p.y);
+                    eprintln!("Fehler bei ({:.0}, {:.0}): {e}", p.x, p.y);
                 }
             }
-            sheet::image(&s, scale).ok_or("image size")?.save_png(out)?;
+            sheet::image(&s, scale).ok_or("Bild zu groß")?.save_png(out)?;
         }
         ["--pdf", out, file] => {
             let s = sheet::Sheet::open(file.as_ref())?;
@@ -53,7 +53,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         ["--print", file] => {
             let s = sheet::Sheet::open(file.as_ref())?;
-            println!("sent to the printer ({})", pdf::print(&pdf::export(&s)?, &s.file().name)?);
+            println!(
+                "An den Drucker geschickt ({})",
+                pdf::print(&pdf::export(&s)?, &s.file().name)?
+            );
         }
         ["-h" | "--help"] => println!("{USAGE}"),
         ["-V" | "--version"] => println!("{}", versions()),
@@ -76,7 +79,7 @@ mod tests {
         let described = include_str!("../../../CHANGELOG.md")
             .lines()
             .filter_map(|l| l.strip_prefix("## "))
-            .find(|l| !l.starts_with("Not published"));
+            .find(|l| !l.starts_with("Noch nicht"));
         let described = described.and_then(|l| l.split_whitespace().next());
         assert_eq!(described, Some(version), "CHANGELOG.md");
         assert!(super::versions().starts_with(&format!("Hypatia {version}\n")));

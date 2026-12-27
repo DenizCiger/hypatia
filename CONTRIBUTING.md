@@ -1,6 +1,6 @@
 # Working on Hypatia
 
-Reports, tests, texts and code are welcome, in English or German. The code and the documents are in English, everything the program says is in German.
+Reports, tests, texts and code are welcome, in English or German. Code and the documents for developers are in English. Everything for those who use Hypatia is in German: the program, the README, DIFFERENCES.md, KEYMAP.md, the changelog, SECURITY.md and the forms for issues.
 
 *Kurz auf Deutsch: Fehler meldest du über [Issues](https://github.com/DenizCiger/hypatia/issues/new/choose), gern auf Deutsch. Dafür brauchst du von dem hier nichts zu lesen.*
 
@@ -24,7 +24,7 @@ what you do is for you to check.
 You answer for what you send in, also if a tool wrote it for you: it has to be yours to give, under the licence of the project, GPL-3.0.
 
 ## Start
-Install what the [README](README.md#install) says for your system, FriCAS too. In addition the tests need `libwayland-client` (Ubuntu: `sudo apt install libwayland-client0`; Arch has it already). Then, in the folder `hypatia`:
+Install what the [README](README.md#installieren) says for your system, FriCAS too. In addition the tests need `libwayland-client` (Ubuntu: `sudo apt install libwayland-client0`; Arch has it already). Then, in the folder `hypatia`:
 
 ```sh
 cargo run -p hypatia                              # the program; the first time takes some minutes
@@ -66,7 +66,7 @@ Where Mathcad and good taste disagree, Mathcad wins: who practises here must fin
 - One thing at a time, with a test that fails without it.
 - The code explains itself; a comment says why, not what. No `unsafe`.
 - Words in the window are those of Mathcad's German menus where there is one. A key goes into KEYMAP.md as well.
-- Something users notice gets a line in [CHANGELOG.md](CHANGELOG.md), at the top under "Not published yet" (add the heading if it is not there), and what is different from Mathcad one in DIFFERENCES.md.
+- Something users notice gets a line in [CHANGELOG.md](CHANGELOG.md), at the top under "Noch nicht veröffentlicht" (add the heading if it is not there), and what is different from Mathcad one in DIFFERENCES.md.
 - A new library only if it saves a lot. After every change of `Cargo.lock` run `tools/licences/collect` (Python 3) and commit what it writes; it stops at a licence that does not fit.
 - A new font, picture or table of numbers: say where it is from, in LICENCES.md or beside it.
 
@@ -74,6 +74,6 @@ A hole in security is not for an issue or pull request: [SECURITY.md](SECURITY.m
 
 ## A new version
 For the maintainer.
-1. The new number in `Cargo.toml` (`[workspace.package]`) and `packaging/PKGBUILD`, and `cargo check`, which writes it into `Cargo.lock`. In `CHANGELOG.md` "Not published yet" becomes the number with the day. A test fails if the three are not the same.
+1. The new number in `Cargo.toml` (`[workspace.package]`) and `packaging/PKGBUILD`, and `cargo check`, which writes it into `Cargo.lock`. In `CHANGELOG.md` "Noch nicht veröffentlicht" becomes the number with the day. A test fails if the three are not the same.
 2. `cargo test --workspace`, clippy, `tools/licences/collect --check`, and the full comparison with Mathcad (`lab/`, not published); CI green.
 3. Commit, tag `v` with the number, push both.

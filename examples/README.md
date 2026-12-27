@@ -1,15 +1,15 @@
-# Example worksheets
+# Beispiele
 
-Open them with `hypatia FILE`, or in Mathcad Prime 11. The tasks are our own, wording and numbers included. Each was typed into Mathcad
-and saved by it, so the results in the files are Mathcad's; the tests hold Hypatia to every one of them.
+Öffne sie mit `hypatia DATEI` oder in Mathcad Prime 11. Die Aufgaben sind unsere eigenen, Wortlaut und Zahlen auch. Jede wurde in Mathcad getippt
+und dort gespeichert, die Ergebnisse in den Dateien sind also die von Mathcad; die Tests vergleichen Hypatia mit jedem einzelnen.
 
-| File | Task |
+| Datei | Aufgabe |
 |---|---|
-| `kaffee.mcdx` | Normal distribution: spread and setting of a filling machine |
-| `wahrscheinlichkeit.mcdx` | Binomial and normal distribution, a sample |
-| `kanal.mcdx` | A curve: zeros, extrema, tangent, areas |
-| `gleichungen.mcdx` | Equations and systems with `solve` |
-| `grenzwerte.mcdx` | Limits |
-| `matrizen.mcdx` | Matrices, a system of equations, a Markov chain |
-| `diagramme.mcdx` | x-y plots: a throw, cooling, an ellipse |
-| `woerterbuch.mcdx` | Texts of many widths, for where lines break; written by a program, laid out by Mathcad |
+| `kaffee.mcdx` | Normalverteilung: Streuung und Einstellung einer Abfüllmaschine |
+| `wahrscheinlichkeit.mcdx` | Binomial- und Normalverteilung, eine Stichprobe |
+| `kanal.mcdx` | Eine Kurve: Nullstellen, Extrempunkte, Tangente, Flächen |
+| `gleichungen.mcdx` | Gleichungen und Gleichungssysteme mit `solve` |
+| `grenzwerte.mcdx` | Grenzwerte |
+| `matrizen.mcdx` | Matrizen, ein Gleichungssystem, eine Markow-Kette |
+| `diagramme.mcdx` | x-y-Diagramme: ein Wurf, eine Abkühlung, eine Ellipse |
+| `woerterbuch.mcdx` | Texte in vielen Breiten, für die Zeilenumbrüche; von einem Programm geschrieben, von Mathcad umbrochen |

@@ -1,8 +1,8 @@
 #!/bin/sh
-# packaging/install [PREFIX]     Installs the program that was built with `cargo build --release -p hypatia`,
-#                                with its entry in the menu, for *.mcdx files too. PREFIX is ~/.local if left out.
-# packaging/install -r [PREFIX]  Removes all of it again. Worksheets stay.
-# For packages: DESTDIR is put before every path, BIN is where the program was built.
+# packaging/install [ORDNER]     Installiert das mit `cargo build --release -p hypatia` gebaute Programm mit seinem
+#                                Eintrag im Menü, auch für *.mcdx-Dateien. Ohne ORDNER nach ~/.local.
+# packaging/install -r [ORDNER]  Entfernt alles wieder. Arbeitsblätter bleiben.
+# Für Pakete: DESTDIR kommt vor jeden Pfad, BIN ist das gebaute Programm.
 set -eu
 cd "$(dirname "$0")/.."
 remove=0
@@ -13,7 +13,7 @@ to=${DESTDIR:-}$prefix
 bin=${BIN:-target/release/hypatia}
 
 if [ $remove = 0 ] && [ ! -x "$bin" ]; then
-  echo "$bin is not there. First: cargo build --release --locked -p hypatia" >&2; exit 1
+  echo "$bin gibt es nicht. Zuerst: cargo build --release --locked -p hypatia" >&2; exit 1
 fi
 # file MODE FROM TO
 file() { if [ $remove = 1 ]; then rm -f "$to/$3"; else install -Dm"$1" "$2" "$to/$3"; fi; }
@@ -35,7 +35,7 @@ fi
 [ -z "${DESTDIR:-}" ] || exit 0
 ! command -v update-mime-database >/dev/null || update-mime-database "$to/share/mime" || true
 ! command -v update-desktop-database >/dev/null || update-desktop-database -q "$to/share/applications" || true
-[ $remove = 0 ] || { echo "Removed from $to."; exit 0; }
-echo "Installed: $to/bin/hypatia"
-case ":$PATH:" in *":$to/bin:"*) ;; *) echo "$to/bin is not in your PATH: start it from the menu; in a terminal after logging in again." ;; esac
-command -v fricas >/dev/null || echo "FriCAS is missing: without it, → only gives simple results. Install the package fricas."
+[ $remove = 0 ] || { echo "Aus $to entfernt."; exit 0; }
+echo "Installiert: $to/bin/hypatia"
+case ":$PATH:" in *":$to/bin:"*) ;; *) echo "$to/bin ist nicht im PATH: aus dem Menü starten; im Terminal erst nach dem nächsten Anmelden." ;; esac
+command -v fricas >/dev/null || echo "FriCAS fehlt: Ohne es liefert → nur einfache Ergebnisse. Bitte das Paket fricas installieren."

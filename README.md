@@ -1,48 +1,46 @@
 # Hypatia
 
-A math worksheet for Linux that handles like Mathcad Prime 11 (German): you type formulas where you want them on the paper, `=` calculates,
-`→` works with letters. It reads and writes Mathcad's `.mcdx` files.
+Ein Rechenblatt für Linux, das sich wie Mathcad Prime 11 bedienen lässt: Du schreibst Formeln dorthin aufs Papier, wo du sie haben willst, `=` rechnet aus,
+`→` rechnet mit Buchstaben. Hypatia liest und schreibt die `.mcdx`-Dateien von Mathcad.
 
-It was made for practising at home on Linux for exams that are written in Mathcad: the same keys, the same places for the cursor, the same results.
-The program speaks German.
+Gedacht ist es zum Üben daheim unter Linux, wenn die Prüfung in Mathcad geschrieben wird: dieselben Tasten, der Cursor an denselben Stellen, dieselben Ergebnisse.
 
-![A function, its zeros, its lowest point, an area and a plot in Hypatia](docs/pictures/first-task.png)
+![Eine Funktion, ihre Nullstellen, ihr Tiefpunkt, eine Fläche und ein Diagramm in Hypatia](docs/pictures/first-task.png)
 
-*Kurz auf Deutsch: Hypatia ist ein Rechenblatt für Linux, das sich wie Mathcad Prime 11 bedienen lässt und dessen Dateien liest und schreibt.
-[Installieren](#install), dann die [erste Aufgabe](#a-first-task).*
+*In English: Hypatia is a math worksheet for Linux that handles like Mathcad Prime 11 and reads and writes its files. The program and its documents are in German; those for developers are in English, see [CONTRIBUTING.md](CONTRIBUTING.md).*
 
-> Hypatia is a free project of its own. It is not made, supported or checked by PTC and has nothing to do with the company. Mathcad and Mathcad Prime are trademarks of PTC Inc.
-> or its subsidiaries; they are named here only to say what Hypatia works like and which files it reads.
+> Hypatia ist ein eigenes, freies Projekt. Es wird nicht von PTC gemacht, unterstützt oder geprüft und hat mit der Firma nichts zu tun. Mathcad und Mathcad Prime sind Marken von PTC Inc.
+> oder ihren Tochterfirmen; sie werden hier nur genannt, um zu sagen, womit Hypatia vergleichbar ist und welche Dateien es liest.
 
-## State
-**Beta.** What school work needs is there and was compared with Mathcad in several thousand formulas:
+## Stand
+**Beta.** Was man in der Schule braucht, ist da und wurde mit mehreren Tausend Formeln mit Mathcad verglichen:
 
-- the formula editor with Mathcad's keys and menus, texts with formulas and lists, pictures, headers and footers, PDF and printing
-- numbers, complex numbers, vectors and matrices, ranges, derivatives, integrals, sums, products, limits, statistics and distributions
-- `→` with `solve`, `simplify`, `expand`, `factor`, `float`, `substitute`, `assume`, `laplace`, `fourier` and others
-- x-y plots
+- der Formeleditor mit den Tasten und Menüs von Mathcad, Texte mit Formeln und Listen, Bilder, Kopf- und Fußzeilen, PDF und Drucken
+- Zahlen, komplexe Zahlen, Vektoren und Matrizen, Bereiche, Ableitungen, Integrale, Summen, Produkte, Grenzwerte, Statistik und Verteilungen
+- `→` mit `solve`, `simplify`, `expand`, `factor`, `float`, `substitute`, `assume`, `laplace`, `fourier` und anderen
+- x-y-Diagramme
 
-Missing are, among others, **units, programs and solve blocks**. A file that has them can be opened and saved without losing them.
-[DIFFERENCES.md](docs/DIFFERENCES.md) is the whole list of what is different from Mathcad. Read its first lines before an exam.
+Es fehlen unter anderem **Einheiten, Programme und Lösungsblöcke**. Eine Datei, in der sie vorkommen, kann man öffnen und speichern, ohne dass sie verloren gehen.
+Alles, was anders ist als in Mathcad, steht in [DIFFERENCES.md](docs/DIFFERENCES.md). Lies vor einer Prüfung wenigstens den Anfang davon.
 
-Your work is kept every two seconds and is there again after a crash. Before Hypatia writes over a file for the first time, it keeps the old one as `name.bak`.
+Deine Arbeit wird alle zwei Sekunden gesichert und ist nach einem Absturz wieder da. Bevor Hypatia eine Datei zum ersten Mal überschreibt, hebt es die alte als `name.bak` auf.
 
-![Statistics, a matrix and a system of equations in Hypatia](docs/pictures/second-sheet.png)
+![Statistik, eine Matrix und ein Gleichungssystem in Hypatia](docs/pictures/second-sheet.png)
 
-## Install
-There are no finished packages yet: it is built on your computer, which takes about 5 minutes and 3 GB of disk space.
-Besides Hypatia you need **FriCAS**, a free program that calculates the results of `→`. The commands below install it, too.
+## Installieren
+Fertige Pakete gibt es noch nicht: Hypatia wird auf deinem Computer gebaut. Das dauert ungefähr 5 Minuten und braucht 3 GB Platz.
+Außer Hypatia brauchst du **FriCAS**, ein freies Programm, das die Ergebnisse von `→` berechnet. Die Befehle hier installieren es gleich mit.
 
-### Arch Linux and relatives
+### Arch Linux und Verwandte
 ```sh
 sudo pacman -S --needed git base-devel
 git clone https://github.com/DenizCiger/hypatia.git
 cd hypatia/packaging
 makepkg -si
 ```
-If `makepkg` asks which package shall provide `cargo`, take `rust`. To remove it: `sudo pacman -R hypatia`.
+Wenn `makepkg` fragt, welches Paket `cargo` bereitstellen soll, nimm `rust`. Entfernen: `sudo pacman -R hypatia`.
 
-### Ubuntu 24.04 and 26.04
+### Ubuntu 24.04 und 26.04
 ```sh
 sudo apt update
 sudo apt install git build-essential pkg-config libxkbcommon-dev libxkbcommon-x11-0 rustup fricas zenity
@@ -52,53 +50,52 @@ cd hypatia
 cargo build --release --locked -p hypatia
 packaging/install
 ```
-This installs for you alone, into `~/.local`; for everybody: `sudo packaging/install /usr/local`. To remove it: `packaging/install -r` (or `sudo packaging/install -r /usr/local`).
-Hypatia is in the menu at once; the command `hypatia` in a terminal may need logging out and in again.
+Das installiert nur für dich, nach `~/.local`; für alle am Computer: `sudo packaging/install /usr/local`. Entfernen: `packaging/install -r` (oder `sudo packaging/install -r /usr/local`).
+Im Menü ist Hypatia sofort; für den Befehl `hypatia` im Terminal musst du dich vielleicht einmal ab- und wieder anmelden.
 
-### Other distributions
-Not tried. You need Rust 1.95 or newer ([rustup.rs](https://rustup.rs)), a C compiler, `pkg-config`, the development files of `libxkbcommon`, FriCAS, and
-`zenity` or a desktop portal for the file dialog; then the last four lines from above.
+### Andere Distributionen
+Nicht ausprobiert. Du brauchst Rust 1.95 oder neuer ([rustup.rs](https://rustup.rs)), einen C-Compiler, `pkg-config`, die Entwicklungsdateien von `libxkbcommon`, FriCAS und
+für den Dateidialog `zenity` oder ein Desktop-Portal; danach die letzten vier Zeilen von oben.
 
-## A first task
-*Where is f(x) = x² − 4·x + 3 zero, where is its lowest point, and how large is the area between the curve and the x-axis?*
+## Eine erste Aufgabe
+*Wo ist f(x) = x² − 4·x + 3 null, wo ist der tiefste Punkt, und wie groß ist die Fläche zwischen der Kurve und der x-Achse?*
 
-Start **Hypatia** from the menu, or `hypatia` in a terminal. Click on the grid: a blue cross shows where the next formula goes. Then type. `Strg` is the key Ctrl, `Umschalt` is Shift, → is the arrow key.
+Starte **Hypatia** aus dem Menü oder mit `hypatia` im Terminal. Klick auf das Raster: Ein blaues Kreuz zeigt, wo die nächste Formel hinkommt. Dann tippe. → ist die Pfeiltaste.
 
-| Type | You see |
+| Tippen | Das siehst du |
 |---|---|
-| `f(x):x^2` → `-4*x+3` Enter | `f(x) := x² − 4·x + 3`. `:` defines; → leaves the exponent |
-| `f(5)=` Enter Enter | `f(5) = 8` |
-| `f(x)` `Strg+.` `solve,x` Enter Enter | the zeros, 3 and 1 |
-| `Strg+Umschalt+D` `x` → → `f(x)` `Strg+.` `solve,x` Enter Enter | where the derivative is zero: 2 |
-| `Strg+Umschalt+I` `1` → → `3` → `f(x)` → → `x=` Enter Enter | the integral from 1 to 3: −1.333. So the area is 4/3 |
-| `Strg+2` `f(x)` Tab Tab `x` Enter | the plot |
+| `f(x):x^2` → `-4*x+3` Eingabe | `f(x) := x² − 4·x + 3`. `:` definiert; → verlässt die Hochzahl |
+| `f(5)=` Eingabe Eingabe | `f(5) = 8` |
+| `f(x)` `Strg+.` `solve,x` Eingabe Eingabe | die Nullstellen, 3 und 1 |
+| `Strg+Umschalt+D` `x` → → `f(x)` `Strg+.` `solve,x` Eingabe Eingabe | wo die Ableitung null ist: 2 |
+| `Strg+Umschalt+I` `1` → → `3` → `f(x)` → → `x=` Eingabe Eingabe | das Integral von 1 bis 3: −1.333. Die Fläche ist also 4/3 |
+| `Strg+2` `f(x)` Tab Tab `x` Eingabe | das Diagramm |
 
-After a tall formula press Enter twice, else the next one touches it. Click into a formula to change it: everything below follows at once.
-`Strg+S` saves, `Strg+Z` takes back, `F2` lists all functions, and everything is also in the ribbon at the top.
+Nach einer hohen Formel zweimal Eingabe drücken, sonst stößt die nächste an. Klick in eine Formel, um sie zu ändern: Alles darunter wird sofort neu berechnet.
+`Strg+S` speichert, `Strg+Z` macht rückgängig, `F2` zeigt alle Funktionen, und alles gibt es auch oben im Menüband.
 
-More sheets to look at are in [examples](examples/README.md), all keys in [KEYMAP.md](docs/KEYMAP.md).
+Mehr Blätter zum Anschauen sind bei den [Beispielen](examples/README.md), alle Tasten in [KEYMAP.md](docs/KEYMAP.md).
 
-**The keys are those your keyboard has**: a sign is typed as everywhere else, and a shortcut is `Strg` with the key that types its sign. So `Strg+#` is
-Ctrl+Shift+3 on a US keyboard, and `Strg+Umschalt+D` is Ctrl+Shift+D everywhere. The shortcuts themselves are those of the German Mathcad. On a US keyboard four of them have no
-key: `≡`, the prime, the product and the norm. Take the ribbon for these.
+**Es gelten die Tasten deiner Tastatur**: Ein Zeichen tippst du wie überall sonst, und ein Tastenkürzel ist `Strg` mit der Taste, die sein Zeichen schreibt. `Strg+#` ist also
+auf einer US-Tastatur Strg+Umschalt+3, und `Strg+Umschalt+D` ist überall dasselbe. Die Kürzel selbst sind die vom deutschen Mathcad. Auf einer US-Tastatur gibt es für vier davon keine
+Taste: `≡`, den Ableitungsstrich, das Produkt und die Norm. Nimm dafür das Menüband.
 
-## If something does not work
-- **"FriCAS fehlt" and `?` behind `→`**: install the package `fricas` as the message says, then press `F5`. Everything else works without it.
-- **`cargo` says that a newer Rust is needed**: `rustup update stable`.
-- **The window stays black or does not open**: start it once with `ICED_BACKEND=tiny-skia hypatia`, which does without the graphics card. If that helps, please report it with the name of the card.
-- **No file dialog**: install `zenity`.
+## Wenn etwas nicht geht
+- **„FriCAS fehlt“ und `?` hinter `→`**: Installiere das Paket `fricas`, wie es in der Meldung steht, und drück `F5`. Alles andere geht auch ohne.
+- **`cargo` verlangt ein neueres Rust**: `rustup update stable`.
+- **Das Fenster bleibt schwarz oder geht nicht auf**: Starte einmal mit `ICED_BACKEND=tiny-skia hypatia`, das geht ohne die Grafikkarte. Wenn das hilft, melde es bitte mit dem Namen der Karte.
+- **Kein Dateidialog**: Installiere `zenity`.
 
-Found something else? If it is not in [DIFFERENCES.md](docs/DIFFERENCES.md), it is a fault, and a [report](https://github.com/DenizCiger/hypatia/issues/new/choose) is welcome, in German too:
-what you typed, what you saw, what Mathcad shows, and what `hypatia --version` says (the window shows the version when the mouse rests on the message at the bottom).
-A hole in security is reported [in private](SECURITY.md).
+Etwas anderes gefunden? Wenn es nicht in [DIFFERENCES.md](docs/DIFFERENCES.md) steht, ist es ein Fehler, und eine [Meldung](https://github.com/DenizCiger/hypatia/issues/new/choose) ist willkommen:
+was du getippt hast, was du gesehen hast, was Mathcad zeigt und was `hypatia --version` ausgibt (im Fenster steht die Version, wenn die Maus auf der Meldung ganz unten bleibt).
+Sicherheitslücken meldest du bitte [nicht öffentlich](SECURITY.md).
 
-## For those who want to work on it
-[CONTRIBUTING.md](CONTRIBUTING.md) says how to start and how to test; Mathcad is not needed for it. Nothing in here is taken from Mathcad: no code, fonts, icons or texts, and it has to stay so.
-[PLAN.md](docs/PLAN.md) has the architecture, the decisions and what is open.
-What is new in which version: [CHANGELOG.md](CHANGELOG.md).
+## Mitmachen
+[CONTRIBUTING.md](CONTRIBUTING.md) (auf Englisch) erklärt, wie man anfängt und testet; Mathcad braucht man dafür nicht. Nichts hier stammt aus Mathcad, weder Code noch Schriften, Symbole oder Texte, und das muss so bleiben.
+In [PLAN.md](docs/PLAN.md) stehen der Aufbau, die Entscheidungen und was offen ist, ebenfalls auf Englisch. Was in welcher Version neu ist: [CHANGELOG.md](CHANGELOG.md).
 
-## Licence
-Hypatia is free software under the [GNU General Public License, version 3](LICENSE). You may use it, change it and pass it on; whoever passes on a changed version gives its source, too, under
-the same licence. There is no warranty.
+## Lizenz
+Hypatia ist freie Software unter der [GNU General Public License, Version 3](LICENSE). Du darfst es verwenden, ändern und weitergeben; wer eine geänderte Version weitergibt, gibt auch ihren
+Quelltext weiter, unter derselben Lizenz. Es gibt keine Garantie.
 
-Libraries and fonts of others, and their licences: [LICENCES.md](docs/LICENCES.md) and [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
+Bibliotheken und Schriften von anderen und ihre Lizenzen: [LICENCES.md](docs/LICENCES.md) und [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).

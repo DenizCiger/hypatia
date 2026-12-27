@@ -806,7 +806,7 @@ mod tests {
     #[test]
     fn every_documented_shortcut_does_something() {
         let doc = include_str!("../../../../docs/KEYMAP.md");
-        let doc = doc.split("Program operators").next().unwrap();
+        let doc = doc.split("## Tasten für Programme").next().unwrap();
         let doc = doc.split_once("| Operator |").unwrap().1;
         let mut keys: Vec<(bool, char)> = doc
             .split('`')

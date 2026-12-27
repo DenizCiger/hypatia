@@ -21,7 +21,7 @@ practises here must find the same keys, the same cursor and the same results the
 | Symbolics | FriCAS as a subprocess, behind a trait | Free, packaged by distributions, and an Axiom fork: worksheets name `axiom` as their symbolic engine |
 | Numerics | f64, own code | Results must match the digits Mathcad stores |
 | Fonts | DejaVu Math TeX Gyre (has a MATH table); texts in Noto Sans, with the letter widths of Tahoma | Mathcad's fonts are not free |
-| Language | German first | Same words as in Mathcad's German menus |
+| Language | German first, also in what users read (README, lists, changelog, forms); documents for developers in English | Same words as in Mathcad's German menus |
 | Look | Our own; but tabs, groups and their order correspond | Things are found by habit, without copying the looks |
 | Clean room | Own worksheets, the public documentation and observed behaviour only. No decompiling, no DLLs, fonts, icons, texts or other files of PTC, no Mathcad branding | The repository can be published |
 
@@ -116,3 +116,4 @@ Parts marked (maintainer) are done by the maintainer only. Nobody else creates, 
   before each key ([KEYMAP.md](KEYMAP.md) has the rule). On an Austrian keyboard every key does the same as before (a test goes through all). The number pad's digits typed nothing with Num Lock on: put right.
   `Strg+P` asks where the PDF goes. Without `lp` and `lpr` the message says that there is no printer. Licence: GPL-3.0-only.
 - 2026-12-27: step 12 (e). Everything that stays private is in one folder, `lab/`: the scripts, the notes and the recorded answers. Without it their tests are skipped and all others run. Next open: (f).
+- 2026-12-27: everything users read is in German now, like the program: README, DIFFERENCES, KEYMAP, changelog, SECURITY, examples, the forms for issues, the words of `hypatia --help` and `packaging/install`.

@@ -1,51 +1,49 @@
-name: Anders als in Mathcad / Different from Mathcad
-description: Ein anderes Ergebnis, eine Taste oder der Cursor tut etwas anderes, und es steht nicht in DIFFERENCES.md. / Another result, a key or the cursor does something else, and DIFFERENCES.md does not say so.
+name: Anders als in Mathcad
+description: Ein anderes Ergebnis, eine Taste oder der Cursor tut etwas anderes, und es steht nicht in DIFFERENCES.md.
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Deutsch oder Englisch, wie du willst. Beschreibe, was Mathcad **zeigt und tut**. Bitte keine Dateien, Texte oder Symbole aus dem Programm von PTC, kein Bild vom ganzen Fenster: die Formel mit ihrem Ergebnis genügt.
-
-        German or English, as you like. Describe what Mathcad **shows and does**. Please no files, texts or icons from PTC's program, no picture of its whole window: the formula with its result is enough.
+        Beschreibe, was Mathcad **zeigt und tut**. Bitte keine Dateien, Texte oder Symbole aus dem Programm von PTC, kein Bild vom ganzen Fenster: Die Formel mit ihrem Ergebnis genügt.
   - type: checkboxes
     id: known
     attributes:
-      label: Nachgesehen / Looked up
+      label: Nachgesehen
       options:
-        - label: Es steht nicht in [DIFFERENCES.md](https://github.com/DenizCiger/hypatia/blob/main/docs/DIFFERENCES.md). / It is not in there.
+        - label: Es steht nicht in [DIFFERENCES.md](https://github.com/DenizCiger/hypatia/blob/main/docs/DIFFERENCES.md).
           required: true
   - type: textarea
     id: typed
     attributes:
-      label: Was hast du getippt? / What did you type?
-      description: Jede Taste, in beiden Programmen dieselben, in einem leeren Arbeitsblatt. / Every key, the same ones in both programs, in an empty worksheet.
+      label: Was hast du getippt?
+      description: Jede Taste, in beiden Programmen dieselben, in einem leeren Arbeitsblatt.
       placeholder: "x^2 → -4 Strg+. solve,x Eingabe"
     validations:
       required: true
   - type: textarea
     id: mathcad
     attributes:
-      label: Was zeigt Mathcad? / What does Mathcad show?
+      label: Was zeigt Mathcad?
     validations:
       required: true
   - type: textarea
     id: hypatia
     attributes:
-      label: Was zeigt Hypatia? / What does Hypatia show?
+      label: Was zeigt Hypatia?
     validations:
       required: true
   - type: input
     id: which
     attributes:
-      label: Welches Mathcad? / Which Mathcad?
+      label: Welches Mathcad?
       placeholder: "Mathcad Prime 11.0.0.0, Deutsch, Windows 11"
     validations:
       required: true
   - type: textarea
     id: version
     attributes:
-      label: Ausgabe von `hypatia --version` / Output of `hypatia --version`
+      label: Ausgabe von `hypatia --version`
       render: text
     validations:
       required: true

@@ -1,26 +1,26 @@
-# Security
+# Sicherheit
 
-## Reporting a hole
-Please **do not write it into a public issue**. On the project's page on GitHub: *Security* → *Report a vulnerability*. Only the maintainer sees that. English or German.
+## Eine Lücke melden
+Bitte **nicht in ein öffentliches Issue schreiben**. Auf der Seite des Projekts bei GitHub: *Security* → *Report a vulnerability*. Das sieht nur, wer das Projekt betreut. Deutsch oder Englisch.
 
-If the button is not there, open an issue that says only that you have found a hole, not what it is, and you will be told where to send it.
+Wenn es den Knopf nicht gibt, öffne ein Issue, in dem nur steht, dass du eine Lücke gefunden hast, aber nicht, welche. Du erfährst dann, wohin du sie schicken kannst.
 
-Say which version (`hypatia --version`), what happens, and add the file that does it, if there is one. One person does this in their free time: an answer can take a few days.
-Please wait with publishing until there is a version without the hole. If you like, the changelog names you.
+Schreib dazu, welche Version es ist (`hypatia --version`) und was passiert, und häng die Datei an, die es auslöst, falls es eine gibt. Das hier macht eine Person in ihrer Freizeit: Eine Antwort kann ein paar Tage dauern.
+Bitte warte mit dem Veröffentlichen, bis es eine Version ohne die Lücke gibt. Wenn du möchtest, wirst du im Changelog genannt.
 
-Only the newest version is looked after.
+Betreut wird nur die neueste Version.
 
-## What counts
-Worksheets come from other people: by mail, from a school's server. **Opening one must never do more than show it.** So a hole is, for example:
+## Was eine Lücke ist
+Arbeitsblätter kommen von anderen: per Mail, vom Server der Schule. **Eines zu öffnen darf nie mehr tun, als es anzuzeigen.** Eine Lücke ist also zum Beispiel:
 
-- a file (`.mcdx`, a picture in it) that runs a program, or reads or writes files outside of what you save yourself
-- a formula or name in a file that gets a command of its own through to FriCAS. FriCAS can start programs, so it only ever gets numbers that were checked,
-  the operators and functions we know, and `v1`, `v2`, … in place of the names
-- something on the clipboard or dropped on the window that does one of these things
+- eine Datei (`.mcdx` oder ein Bild darin), die ein Programm startet oder Dateien liest oder schreibt, außer denen, die du selbst speicherst
+- eine Formel oder ein Name in einer Datei, womit ein eigener Befehl zu FriCAS durchkommt. FriCAS kann Programme starten; deshalb bekommt es nur geprüfte Zahlen,
+  die Operatoren und Funktionen, die wir kennen, und `v1`, `v2`, … anstelle der Namen
+- etwas in der Zwischenablage oder etwas, das aufs Fenster gezogen wird, das so etwas tut
 
-A file that makes Hypatia crash, hang or fill the memory is a fault and not a hole: a normal issue is fine. There are limits against it (see the end of [DIFFERENCES.md](docs/DIFFERENCES.md)).
+Eine Datei, bei der Hypatia abstürzt, hängt oder den Speicher füllt, ist ein Fehler und keine Lücke: Dafür reicht ein normales Issue. Es gibt Grenzen dagegen (siehe das Ende von [DIFFERENCES.md](docs/DIFFERENCES.md)).
 
-## Good to know
-- Hypatia does not use the Internet: it looks for no updates and sends nothing to anybody, not even after a crash.
-- Unsaved work is kept in `~/.local/state/hypatia/recovery`, and the old version of a file beside it as `name.bak`. Both are as readable as your other files.
-- Files saved by Mathcad say in them who made them, and Hypatia keeps that. Think of it before you give one away or attach it to an issue.
+## Gut zu wissen
+- Hypatia verwendet das Internet nicht: Es sucht keine Updates und schickt niemandem etwas, auch nicht nach einem Absturz.
+- Nicht gespeicherte Arbeit liegt in `~/.local/state/hypatia/recovery`, die alte Version einer Datei daneben als `name.bak`. Beides ist so lesbar wie deine anderen Dateien.
+- In Dateien, die Mathcad gespeichert hat, steht, wer sie gemacht hat, und Hypatia lässt das drin. Denk daran, bevor du eine weitergibst oder an ein Issue hängst.

@@ -1,15 +1,12 @@
-name: Fehler / Fault
-description: Absturz, verlorene Arbeit, lässt sich nicht installieren, etwas sieht falsch aus … / A crash, lost work, trouble with installing, something looks wrong …
+name: Fehler
+description: Absturz, verlorene Arbeit, lässt sich nicht installieren, etwas sieht falsch aus …
 labels: [bug]
 body:
-  - type: markdown
-    attributes:
-      value: Deutsch oder Englisch, wie du willst. / German or English, as you like.
   - type: textarea
     id: did
     attributes:
-      label: Was hast du gemacht? / What did you do?
-      description: Schritt für Schritt, am besten in einem neuen Arbeitsblatt; getippte Tasten so, wie du sie gedrückt hast. / Step by step, best in a new worksheet; keys as you pressed them.
+      label: Was hast du gemacht?
+      description: Schritt für Schritt, am besten in einem neuen Arbeitsblatt; getippte Tasten so, wie du sie gedrückt hast.
       placeholder: |
         1. Auf das Papier geklickt
         2. x^2 → +1 Strg+. solve,x Eingabe
@@ -18,22 +15,21 @@ body:
   - type: textarea
     id: saw
     attributes:
-      label: Was ist passiert, und was hast du erwartet? / What happened, and what did you expect?
-      description: Ein Bild vom Fenster von Hypatia hilft. / A picture of Hypatia's window helps.
+      label: Was ist passiert, und was hast du erwartet?
+      description: Ein Bild vom Fenster von Hypatia hilft.
     validations:
       required: true
   - type: textarea
     id: version
     attributes:
-      label: Ausgabe von `hypatia --version` / Output of `hypatia --version`
-      description: Lässt es sich nicht installieren, dann deine Distribution und die ganze Meldung. / If it cannot be installed, your distribution and the whole message.
+      label: Ausgabe von `hypatia --version`
+      description: Lässt es sich nicht installieren, dann deine Distribution und die ganze Meldung.
       render: text
     validations:
       required: true
   - type: textarea
     id: file
     attributes:
-      label: Arbeitsblatt / Worksheet
+      label: Arbeitsblatt
       description: |
         Falls es nur mit einer bestimmten Datei passiert: in eine .zip packen und hierher ziehen. Nur eigene Blätter, keine Angaben von Lehrern oder aus Büchern. In Dateien von Mathcad steht, wer sie gemacht hat, und hier sieht es jeder.
-        If it only happens with one file: put it into a .zip and drop it here. Only your own sheets, no tasks of teachers or from books. Files of Mathcad say who made them, and everybody can see it here.
