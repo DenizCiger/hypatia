@@ -168,8 +168,10 @@ impl Keyboard {
                 })
             }
             None if typed.shifted.is_none() => {
-                let sign = self.sign(evdev, u32::from(m.shift)).filter(|s| s.dead && alone);
-                let d = sign.map_or(SOME_ACCENT, |s| s.c);
+                // Without Shift a Mac says what the key has on it. With it, only its place tells.
+                let own = typed.base.filter(|c| "^´`~¨".contains(*c) && !m.shift && !m.altgr);
+                let place = || self.sign(evdev, u32::from(m.shift)).filter(|s| s.dead).map(|s| s.c);
+                let d = own.or_else(place).filter(|_| alone).unwrap_or(SOME_ACCENT);
                 // Twice types the bare accent.
                 if self.pending.take() == Some(d) && d != SOME_ACCENT {
                     return Press::Text(d.to_string());
@@ -465,6 +467,13 @@ mod tests {
         assert_eq!(k.typed_on(true, 41, accent, NONE), Press::Dead('^'));
         assert_eq!(k.typed_on(true, 41, accent, NONE), text("^"));
         assert!(!k.waiting());
+        // It says what is on the key, wherever that is.
+        let accent = key(Some('^'), None, None);
+        assert_eq!(k.typed_on(true, 86, accent, NONE), Press::Dead('^'));
+        assert_eq!(k.typed_on(true, 3, key(Some('2'), Some('2'), Some("2")), NONE), text("^2"));
+        let grave = key(Some('´'), None, None);
+        assert_eq!(k.typed_on(true, 13, grave, Mods { shift: true, ..NONE }), Press::Dead('`'));
+        assert_eq!(k.typed_on(true, 18, key(Some('e'), Some('e'), Some("e")), NONE), text("è"));
         assert_eq!(
             k.typed(14, key(Some('\u{8}'), Some('\u{8}'), Some("\u{8}")), NONE),
             Press::Nothing

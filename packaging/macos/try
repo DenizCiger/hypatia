@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# packaging/macos/try DMG DIR   Uses the download as somebody who has nothing else: out of the .dmg, in a folder with a
+# space and an umlaut, without Homebrew's GMP. Pictures go to DIR. Kills Hypatia. For GitHub's machines, not for yours.
+set -euo pipefail
+sw_vers
+dmg=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
+mkdir -p "$2"; cd "$2"
+m=$(mktemp -d)
+hdiutil attach -quiet -nobrowse -mountpoint "$m" "$dmg"
+cp -R "$m/Hypatia.app" .
+codesign --verify --strict Hypatia.app
+gmp="$(brew --prefix)/opt/gmp"
+if [ -e "$gmp" ]; then sudo mv "$gmp" "$gmp-away"; fi
+for sheet in kanal kaffee; do
+  ./Hypatia.app/Contents/MacOS/Hypatia --png "$sheet.png" "$m/Beispiele/$sheet.mcdx" 2>errors
+  if [ -s errors ]; then cat errors; exit 1; fi
+  ./Hypatia.app/Contents/MacOS/Hypatia --pdf "$sheet.pdf" "$m/Beispiele/$sheet.mcdx"
+done
+# The window, as from the Finder.
+open ./Hypatia.app --args "$m/Beispiele/kanal.mcdx"
+sleep 15
+screencapture -x fenster.png || true
+pgrep -l Hypatia; pgrep -l FRICASsys
+pkill -9 Hypatia; sleep 5
+if pgrep -l FRICASsys; then echo "FriCAS is still there after Hypatia was killed"; exit 1; fi
+rm -rf Hypatia.app; ls -l

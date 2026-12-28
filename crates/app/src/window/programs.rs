@@ -10,7 +10,6 @@ use hypatia_clipboard as system;
 use hypatia_keymap::{Mods, Press, Typed};
 use hypatia_model::{Content, Expr, FORMULA, Region, Text, Zone, notation};
 use hypatia_render as render;
-use iced::keyboard::key::{Code, Physical};
 use iced::keyboard::{Event, Key, Modifiers};
 use iced::{Point, Task};
 use std::path::{Path, PathBuf};
@@ -120,23 +119,16 @@ pub(super) fn mods_as_elsewhere(mut m: Modifiers) -> Modifiers {
     m
 }
 
-/// The same for whole events. Besides, a Mac has the names of two keys the other way round: the one left of 1 and
-/// the one left of Y.
+/// The same for whole events.
 pub(super) fn as_elsewhere(mut e: Event) -> Event {
     if !cfg!(target_os = "macos") {
         return e;
     }
     match &mut e {
         Event::ModifiersChanged(m) => *m = mods_as_elsewhere(*m),
-        Event::KeyPressed { modifiers, physical_key, .. } => {
+        Event::KeyPressed { modifiers, .. } | Event::KeyReleased { modifiers, .. } => {
             *modifiers = mods_as_elsewhere(*modifiers);
-            *physical_key = match *physical_key {
-                Physical::Code(Code::IntlBackslash) => Physical::Code(Code::Backquote),
-                Physical::Code(Code::Backquote) => Physical::Code(Code::IntlBackslash),
-                other => other,
-            };
         }
-        Event::KeyReleased { modifiers, .. } => *modifiers = mods_as_elsewhere(*modifiers),
     }
     e
 }

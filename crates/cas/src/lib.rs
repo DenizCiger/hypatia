@@ -1857,7 +1857,7 @@ impl Fricas {
             Ok(p) => Ok(p.ask(statement, TIMEOUT)),
             Err(e) => Err(e),
         };
-        let broken = matches!(&started, Ok(Err(e)) if e == process::CRASHED)
+        let broken = matches!(&started, Ok(Err(e)) if process::crashed(e))
             || matches!(&started, Err(e) if !e.contains("Zeit"));
         let r = started.and_then(|r| r);
         if let Err(e) = &r {
@@ -2390,6 +2390,7 @@ impl Fricas {
         &mut self,
         go: impl Fn(&mut Self) -> Result<Expr, String>,
     ) -> Result<Expr, String> {
+        let mut last = String::new();
         for _ in 0..2 {
             let r = go(self);
             let Some(e) = self.broken.take() else {
@@ -2400,11 +2401,12 @@ impl Fricas {
             };
             // What was made of the answers until then may be wrong.
             self.cache.clear();
-            if e != process::CRASHED {
+            if !process::crashed(&e) {
                 return Err(e);
             }
+            last = e;
         }
-        Err(process::CRASHED.into())
+        Err(last)
     }
 
     fn symbolic_once(&mut self, expr: &Expr, command: Option<&Expr>) -> Result<Expr, String> {

@@ -125,3 +125,6 @@ Parts marked (maintainer) are done by the maintainer only. Nobody else creates, 
 - 2026-12-28: step 12 (f) done, the repository is public. Step 13: what depended on Linux has a counterpart now. Without the desktop's keymap a key means what the window says it types (`Keyboard::typed`); the
   Austrian table is in the code, checked against xkbcommon. FriCAS 1.4.0 is taken as its makers built it, with checksums; two things had to be changed in the copy: its manifest says UTF-8 under Windows (else it does not
   start in a folder with an umlaut, `packaging/windows/utf8`), and on a Mac it finds GMP beside it instead of in Homebrew.
+- 2026-12-28: the first person with a Mac (macOS 27, Apple's chip) found two things no machine of GitHub's had shown. `^` did nothing: the window library calls the key left of 1 `Backquote` on every Mac keyboard, and we had
+  exchanged it with another; now the accent is what the window says is on the key. And FriCAS did not start: SBCL before 2.6.6 wants memory at an address that macOS 27 uses itself. We build it with 2.6.11 now
+  (`packaging/macos/fricas`), and the package is tried on macOS 15, 26 and 27. When FriCAS crashes, the message says its last words.

@@ -45,29 +45,18 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      # FriCAS for Apple's chips takes five minutes to build, so it is kept.
+      - uses: actions/cache@v4
+        id: fricas
+        if: runner.arch == 'ARM64'
+        with:
+          path: target/fricas-mac
+          key: fricas-mac-${{ hashFiles('packaging/macos/fricas') }}
+      - run: brew install -q sbcl gmp
+        if: runner.arch == 'ARM64' && steps.fricas.outputs.cache-hit != 'true'
       - run: cargo build --release --locked -p hypatia
       - run: packaging/macos/bundle
-      # As a user has it: out of the .dmg, and without the libraries of Homebrew.
-      - run: |
-          hdiutil attach -quiet -nobrowse -mountpoint "$RUNNER_TEMP/m" dist/*.dmg
-          mkdir -p "$RUNNER_TEMP/Jürgen M" && cd "$RUNNER_TEMP/Jürgen M"
-          cp -R "$RUNNER_TEMP/m/Hypatia.app" .
-          sudo mv "$(brew --prefix)/opt/gmp" "$RUNNER_TEMP/gmp" || true
-          for sheet in kanal kaffee; do
-            ./Hypatia.app/Contents/MacOS/Hypatia --png "$sheet.png" "$RUNNER_TEMP/m/Beispiele/$sheet.mcdx" 2>errors
-            if [ -s errors ]; then cat errors; exit 1; fi
-            ./Hypatia.app/Contents/MacOS/Hypatia --pdf "$sheet.pdf" "$RUNNER_TEMP/m/Beispiele/$sheet.mcdx"
-          done
-          ls -l
-      # The window, as from the Finder.
-      - run: |
-          cd "$RUNNER_TEMP/Jürgen M"
-          open ./Hypatia.app --args "$RUNNER_TEMP/m/Beispiele/kanal.mcdx"
-          sleep 15
-          screencapture -x fenster.png || true
-          pgrep -l Hypatia && pgrep -l FRICASsys
-          pkill -9 Hypatia; sleep 5
-          if pgrep -l FRICASsys; then echo "FriCAS is still there after Hypatia was killed"; exit 1; fi
+      - run: packaging/macos/try dist/*.dmg "$RUNNER_TEMP/Jürgen M"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -75,3 +64,24 @@ jobs:
           path: |
             dist/*.dmg
             ${{ runner.temp }}/Jürgen M/*.png
+
+  # The same file on newer systems. The image with macOS 27 is called after its Xcode.
+  macos-newer:
+    needs: macos
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, xcode-27]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: hypatia-macos-15
+          path: files
+      - run: packaging/macos/try "$(find files -name '*.dmg')" "$RUNNER_TEMP/Jürgen M"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tried-${{ matrix.os }}
+          path: ${{ runner.temp }}/Jürgen M/*.png

@@ -12,7 +12,8 @@ case $(uname -m) in
     sum=8d0e53ef57b059ed55d6c048bfe1a01b9f48722c6687e303dc3996b6759dc3ad ;;
 esac
 
-# What Hypatia needs of the official build: neither its sources nor its help.
+# What Hypatia needs of the official build: neither its sources nor its help. For Apple's chips only GMP is from
+# there; the rest is built by packaging/macos/fricas (the official one does not start on macOS 27), once.
 get_fricas() {
   local t lib; t=$(mktemp -d)
   curl -sSfL --retry 3 -o "$t/f.dmg" "https://github.com/fricas/fricas-nightly-builds/releases/download/nightly/fricas-$fricas-macOS-$kind-unsigned.dmg"
@@ -20,9 +21,15 @@ get_fricas() {
   hdiutil attach -quiet -nobrowse -readonly -mountpoint "$t/m" "$t/f.dmg"
   lib=$(echo "$t"/m/FriCAS.app/Contents/Resources/usr/local/lib/fricas/target/*)
   mkdir -p "$1/bin" "$1/lib"
-  cp "$lib/bin/FRICASsys" "$1/bin/"
-  cp -R "$lib/algebra" "$1/"
-  cp "$lib"/lib/{libspad.so,gmp_wrap.so,libgmp.10.dylib,copyright} "$1/lib/"
+  if [ $kind = arm64 ]; then
+    [ -x target/fricas-mac/bin/FRICASsys ] || packaging/macos/fricas target/fricas-mac
+    cp -R target/fricas-mac/. "$1/"
+  else
+    cp "$lib/bin/FRICASsys" "$1/bin/"
+    cp -R "$lib/algebra" "$1/"
+    cp "$lib"/lib/{libspad.so,gmp_wrap.so} "$1/lib/"
+  fi
+  cp "$lib"/lib/{libgmp.10.dylib,copyright} "$1/lib/"
   hdiutil detach -quiet "$t/m"
   rm -rf "$t"
   chmod -R u+w "$1"

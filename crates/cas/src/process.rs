@@ -1,8 +1,10 @@
 use crate::background::Stop;
+use std::collections::VecDeque;
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 const BEGIN: &str = "@@HYPATIA-BEGIN@@";
@@ -15,6 +17,8 @@ pub struct Process {
     /// What is to be written to it. A thread does that: FriCAS may be stuck and take nothing.
     input: Sender<String>,
     lines: Receiver<String>,
+    /// The last of what it said about itself, for the message when it has crashed.
+    words: Arc<Mutex<VecDeque<String>>>,
     /// Set from outside to give up what is being worked out.
     stop: Stop,
 }
@@ -27,9 +31,14 @@ pub const CRASHED: &str = "FriCAS ist abgestürzt.";
 const NOT_STARTED: &str = "FriCAS startet nicht";
 const ABSENT: &str = "FriCAS fehlt: ";
 
+/// Whether FriCAS has ended by itself; the message may go on with its last words.
+pub fn crashed(message: &str) -> bool {
+    message.starts_with(CRASHED)
+}
+
 /// Whether there is no answer because of FriCAS and not because of the formula.
 pub fn is_failure(message: &str) -> bool {
-    message == CRASHED || message.starts_with(NOT_STARTED) || message.starts_with(ABSENT)
+    crashed(message) || message.starts_with(NOT_STARTED) || message.starts_with(ABSENT)
 }
 
 /// What to do when FriCAS is not installed, or `None` if it is.
@@ -153,6 +162,26 @@ impl Leash {
     }
 }
 
+impl Process {
+    /// That it has crashed, and why, as far as it or the system says so.
+    fn last_words(&mut self) -> String {
+        // Its output is closed already, the rest follows at once.
+        let end = Instant::now() + Duration::from_millis(300);
+        let mut status = None;
+        while status.is_none() && Instant::now() < end {
+            std::thread::sleep(LOOK);
+            status = self.child.try_wait().ok().flatten();
+        }
+        let mut why = Vec::from(self.words.lock().unwrap_or_else(PoisonError::into_inner).clone());
+        #[cfg(unix)]
+        if let Some(s) = status.and_then(|s| std::os::unix::process::ExitStatusExt::signal(&s)) {
+            why.push(format!("Signal {s}"));
+        }
+        why.insert(0, CRASHED.into());
+        why.join("\n")
+    }
+}
+
 impl Drop for Process {
     fn drop(&mut self) {
         let _ = self.child.kill();
@@ -169,7 +198,7 @@ impl Process {
             .arg("-nosman")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::null())
+            .stderr(Stdio::piped())
             .spawn()
             .map_err(|e| match e.kind() {
                 std::io::ErrorKind::NotFound => absent(),
@@ -186,6 +215,24 @@ impl Process {
                 }
             }
         });
+        let words = Arc::<Mutex<VecDeque<String>>>::default();
+        if let Some(errors) = child.stderr.take() {
+            let words = words.clone();
+            std::thread::spawn(move || {
+                for line in BufReader::new(errors).split(b'\n') {
+                    let Ok(line) = line else { break };
+                    let line: String =
+                        String::from_utf8_lossy(&line).trim().chars().take(150).collect();
+                    let mut words = words.lock().unwrap_or_else(PoisonError::into_inner);
+                    if !line.is_empty() {
+                        words.push_back(line);
+                    }
+                    if words.len() > 2 {
+                        words.pop_front();
+                    }
+                }
+            });
+        }
         let (input, statements) = channel::<String>();
         std::thread::spawn(move || {
             for s in statements {
@@ -200,6 +247,7 @@ impl Process {
             child,
             input,
             lines,
+            words,
             stop,
         };
         p.send(
@@ -253,7 +301,7 @@ impl Process {
                 Err(RecvTimeoutError::Timeout) => {
                     return Err("FriCAS: Zeitüberschreitung (über 10 s).".into());
                 }
-                Err(RecvTimeoutError::Disconnected) => return Err(CRASHED.into()),
+                Err(RecvTimeoutError::Disconnected) => return Err(self.last_words()),
             }
         }
         if out.is_empty() {
@@ -361,6 +409,13 @@ mod tests {
             std::fs::read_to_string(file.with_file_name("ends")).unwrap().lines().count(),
             2
         );
+        // What it says itself is passed on.
+        let talks = stand_in("talks", "echo 'failed to allocate' >&2; exit 1");
+        f.program = Some(talks.clone());
+        let e = f.symbolic(&integral(), None).unwrap_err();
+        assert_eq!(e, format!("{CRASHED}\nfailed to allocate"));
+        assert!(is_failure(&e));
+        let _ = std::fs::remove_dir_all(talks.parent().unwrap());
         f.program = None;
         assert!(f.symbolic(&integral(), None).is_ok());
         let _ = std::fs::remove_dir_all(file.parent().unwrap());

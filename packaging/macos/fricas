@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# packaging/macos/fricas DIR   Builds FriCAS for Macs with a chip of Apple's, into DIR. About five minutes.
+# The official build of 1.4.0 does not start on macOS 27: its SBCL wants memory at an address that is taken there.
+# SBCL does it right since 2.6.6. Needs Homebrew with sbcl and gmp.
+set -euo pipefail
+sbcl=2.6.11 sbcl_commit=deb779f4c2a8997a4d7aae4882e95cb90a718215
+fricas=1.4.0 sum=e113c721aaba673226d0806076a12ec82c07562c2954479443047d4264172514
+mkdir -p "$1"; to=$(cd "$1" && pwd)
+export MACOSX_DEPLOYMENT_TARGET=14.0
+t=$(mktemp -d); cd "$t"
+git clone -q --depth 1 --branch "sbcl-$sbcl" https://github.com/sbcl/sbcl
+test "$(git -C sbcl rev-parse HEAD)" = "$sbcl_commit"
+(cd sbcl && sh make.sh --prefix="$t/lisp" >"$t/sbcl.log" 2>&1 && sh install.sh >>"$t/sbcl.log" 2>&1) || { tail -40 "$t/sbcl.log"; exit 1; }
+export PATH="$t/lisp/bin:$PATH" SBCL_HOME="$t/lisp/lib/sbcl"
+sbcl --version; otool -L "$t/lisp/bin/sbcl"
+curl -sSfL --retry 3 -o f.tar.bz2 "https://github.com/fricas/fricas/releases/download/$fricas/fricas-$fricas-full.tar.bz2"
+echo "$sum  f.tar.bz2" | shasum -a 256 -c -
+tar xjf f.tar.bz2; mkdir build; cd build
+"../fricas-$fricas/configure" --with-lisp="$t/lisp/bin/sbcl" --with-gmp="$(brew --prefix)" >"$t/fricas.log" 2>&1 || { tail -40 "$t/fricas.log"; exit 1; }
+make -j4 >>"$t/fricas.log" 2>&1 || { tail -60 "$t/fricas.log"; exit 1; }
+lib=$(echo target/*)
+mkdir -p "$to/bin" "$to/lib"
+cp "$lib/bin/FRICASsys" "$to/bin/"; cp -R "$lib/algebra" "$to/"
+cp "$lib"/lib/{libspad.so,gmp_wrap.so} "$to/lib/"
+cp ../sbcl/COPYING "$to/lib/copyright-sbcl"
+du -sh "$to"/*; ls -l "$to/lib"

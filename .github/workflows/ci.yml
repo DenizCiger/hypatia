@@ -96,6 +96,15 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      # FriCAS for Apple's chips takes five minutes to build, so it is kept.
+      - uses: actions/cache@v4
+        id: fricas
+        if: runner.arch == 'ARM64'
+        with:
+          path: target/fricas-mac
+          key: fricas-mac-${{ hashFiles('packaging/macos/fricas') }}
+      - run: brew install -q sbcl gmp
+        if: runner.arch == 'ARM64' && steps.fricas.outputs.cache-hit != 'true'
       - run: packaging/macos/bundle fricas "$RUNNER_TEMP/Jürgen M/f"
       - run: HYPATIA_FRICAS="$RUNNER_TEMP/Jürgen M/f" cargo test --workspace --locked --no-fail-fast
 

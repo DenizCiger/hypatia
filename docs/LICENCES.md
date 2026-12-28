@@ -43,7 +43,7 @@ Not in it. Under Linux the user or the package installs these; the downloads for
 | `zenity`, the desktop's portal, `lp` or `lpr`, `setpriv` | LGPL, Apache-2.0, GPL | Programs of their own |
 
 ### In the downloads for Windows and Mac
-FriCAS 1.4.0 as its makers built it, in a folder of its own beside Hypatia: BSD-3-Clause, its notice is `fricas/lib/copyright`. In it are SBCL (public domain, parts under licences like BSD) and
+FriCAS 1.4.0 as its makers built it (for Apple's chips built by us from their sources, `packaging/macos/fricas`), in a folder of its own beside Hypatia: BSD-3-Clause, its notice is `fricas/lib/copyright`. In it are SBCL (public domain, parts under licences like BSD) and
 **GMP** as a library of its own (LGPL-3.0-or-later or GPL-2.0-or-later): unchanged, replaceable, and its sources are at <https://gmplib.org>. `packaging/BUNDLED.txt` goes with the downloads and says this,
 also what was changed in the copy. All of it fits GPL-3.0.
 
