@@ -128,3 +128,4 @@ Parts marked (maintainer) are done by the maintainer only. Nobody else creates, 
 - 2026-12-28: the first person with a Mac (macOS 27, Apple's chip) found two things no machine of GitHub's had shown. `^` did nothing: the window library calls the key left of 1 `Backquote` on every Mac keyboard, and we had
   exchanged it with another; now the accent is what the window says is on the key. And FriCAS did not start: SBCL before 2.6.6 wants memory at an address that macOS 27 uses itself. We build it with 2.6.11 now
   (`packaging/macos/fricas`), and the package is tried on macOS 15, 26 and 27. When FriCAS crashes, the message says its last words.
+  `x^2` typed with the German and the Austrian layout into the package on macOS 15 and 27 is right. 0.1.0 was never published; the first release is 0.1.1.

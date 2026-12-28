@@ -1459,7 +1459,7 @@ checksum = "dfa686283ad6dd069f105e5ab091b04c62850d3e4cf5d67debad1933f55023df"
 
 [[package]]
 name = "hypatia"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "chrono",
  "hypatia-cas",
@@ -1483,7 +1483,7 @@ dependencies = [
 
 [[package]]
 name = "hypatia-cas"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hypatia-eval",
  "hypatia-mcdx",
@@ -1493,7 +1493,7 @@ dependencies = [
 
 [[package]]
 name = "hypatia-clipboard"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "clipboard-rs",
  "clipboard-win",
@@ -1504,7 +1504,7 @@ dependencies = [
 
 [[package]]
 name = "hypatia-edit"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hypatia-keymap",
  "hypatia-mcdx",
@@ -1514,7 +1514,7 @@ dependencies = [
 
 [[package]]
 name = "hypatia-eval"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hypatia-mcdx",
  "hypatia-model",
@@ -1523,7 +1523,7 @@ dependencies = [
 
 [[package]]
 name = "hypatia-keymap"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hypatia-edit",
  "hypatia-model",
@@ -1532,7 +1532,7 @@ dependencies = [
 
 [[package]]
 name = "hypatia-layout"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hypatia-model",
  "ttf-parser",
@@ -1540,7 +1540,7 @@ dependencies = [
 
 [[package]]
 name = "hypatia-mcdx"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hypatia-model",
  "roxmltree 0.21.2",
@@ -1549,11 +1549,11 @@ dependencies = [
 
 [[package]]
 name = "hypatia-model"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "hypatia-render"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hypatia-layout",
  "hypatia-model",
@@ -1564,7 +1564,7 @@ dependencies = [
 
 [[package]]
 name = "hypatia-stats"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "iana-time-zone"
